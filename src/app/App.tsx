@@ -89,16 +89,16 @@ export function App() {
         <Route path="forgot-password" element={<ForgotPasswordPage />} />
         <Route path="verify-email" element={<VerifyEmailPage />} />
         <Route path="reset-password" element={<ResetPasswordPage />} />
-        <Route path="account" element={<CustomerDashboardLayout />}>
-          <Route index element={<CustomerOverviewPage />} />
-          <Route path="orders" element={<OrdersPage />} />
-          <Route path="orders/:orderNumber" element={<OrderDetailsPage />} />
-          <Route path="addresses" element={<CustomerAddressesPage />} />
-          <Route path="wishlist" element={<CustomerWishlistPage />} />
-          <Route path="reviews" element={<CustomerReviewsPage />} />
-          <Route path="security" element={<CustomerSecurityPage />} />
-        </Route>
         <Route path="*" element={<NotFoundPage />} />
+      </Route>
+      <Route path="account" element={<CustomerDashboardLayout />}>
+        <Route index element={<CustomerOverviewPage />} />
+        <Route path="orders" element={<OrdersPage />} />
+        <Route path="orders/:orderNumber" element={<OrderDetailsPage />} />
+        <Route path="addresses" element={<CustomerAddressesPage />} />
+        <Route path="wishlist" element={<CustomerWishlistPage />} />
+        <Route path="reviews" element={<CustomerReviewsPage />} />
+        <Route path="security" element={<CustomerSecurityPage />} />
       </Route>
       <Route path="admin" element={<AdminLayout />}>
         <Route index element={<AdminDashboardPage />} />
