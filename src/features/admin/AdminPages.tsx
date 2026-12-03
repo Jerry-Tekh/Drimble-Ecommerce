@@ -63,6 +63,7 @@ export function AdminLayout() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(
     () => localStorage.getItem('admin-sidebar-collapsed') === 'true',
   );
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   function toggleSidebar() {
     setSidebarCollapsed((collapsed) => {
       localStorage.setItem('admin-sidebar-collapsed', String(!collapsed));
@@ -131,6 +132,15 @@ export function AdminLayout() {
       className={`dashboard-shell dashboard-shell--admin${sidebarCollapsed ? ' dashboard-shell--collapsed' : ''}`}
     >
       <header className="dashboard-topbar">
+        <button
+          className="dashboard-mobile-menu"
+          onClick={() => setSidebarOpen((open) => !open)}
+          type="button"
+          aria-expanded={sidebarOpen}
+          aria-label={sidebarOpen ? 'Close navigation' : 'Open navigation'}
+        >
+          ☰
+        </button>
         <Link className="wordmark" to="/">
           Nova<span>Trend</span>
           <small> · Admin</small>
@@ -148,6 +158,16 @@ export function AdminLayout() {
       </header>
       <div className="dashboard-frame">
         <nav className="dashboard-nav" aria-label="Admin navigation">
+          <Link
+            className="dashboard-nav__brand"
+            to="/"
+            title="NovaTrend administration"
+          >
+            <span className="dashboard-brand__mark">N</span>
+            <span className="dashboard-nav__label">
+              NovaTrend<small>STORE ADMIN</small>
+            </span>
+          </Link>
           <button
             className="dashboard-sidebar-toggle"
             onClick={toggleSidebar}
@@ -173,14 +193,25 @@ export function AdminLayout() {
                   ),
             )
             .map(({ label, to }) => (
-              <NavLink end={to === '/admin'} key={to} title={label} to={to}>
+              <NavLink
+                end={to === '/admin'}
+                key={to}
+                title={label}
+                to={to}
+                onClick={() => setSidebarOpen(false)}
+              >
                 <span className="dashboard-nav__icon" aria-hidden="true">
                   {label.slice(0, 2).toUpperCase()}
                 </span>
                 <span className="dashboard-nav__label">{label}</span>
               </NavLink>
             ))}
-          <Link className="dashboard-nav__store" title="View storefront" to="/">
+          <Link
+            className="dashboard-nav__store"
+            title="View storefront"
+            to="/"
+            onClick={() => setSidebarOpen(false)}
+          >
             <span className="dashboard-nav__icon" aria-hidden="true">
               ↗
             </span>
@@ -196,6 +227,14 @@ export function AdminLayout() {
           <Outlet context={{ user }} />
         </main>
       </div>
+      {sidebarOpen && (
+        <button
+          className="dashboard-backdrop"
+          onClick={() => setSidebarOpen(false)}
+          type="button"
+          aria-label="Close navigation"
+        />
+      )}
     </div>
   );
 }

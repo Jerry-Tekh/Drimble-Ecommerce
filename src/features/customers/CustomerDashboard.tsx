@@ -50,6 +50,7 @@ export function CustomerDashboardLayout() {
   const [sidebarCollapsed, setSidebarCollapsed] = useState(
     () => localStorage.getItem('customer-sidebar-collapsed') === 'true',
   );
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const navigate = useNavigate();
   useEffect(() => {
     let active = true;
@@ -96,9 +97,18 @@ export function CustomerDashboardLayout() {
     );
   return (
     <div
-      className={`customer-dashboard${sidebarCollapsed ? ' customer-dashboard--collapsed' : ''}`}
+      className={`customer-dashboard${sidebarCollapsed ? ' customer-dashboard--collapsed' : ''}${sidebarOpen ? ' customer-dashboard--mobile-open' : ''}`}
     >
       <div className="customer-dashboard__heading">
+        <button
+          className="dashboard-mobile-menu"
+          onClick={() => setSidebarOpen((open) => !open)}
+          type="button"
+          aria-expanded={sidebarOpen}
+          aria-label={sidebarOpen ? 'Close navigation' : 'Open navigation'}
+        >
+          ☰
+        </button>
         <div>
           <p className="eyebrow">Your NovaTrend account</p>
           <h1>Welcome back</h1>
@@ -122,6 +132,16 @@ export function CustomerDashboardLayout() {
           className="customer-dashboard__nav"
           aria-label="Account navigation"
         >
+          <Link
+            className="dashboard-nav__brand"
+            to="/account"
+            title="NovaTrend account"
+          >
+            <span className="dashboard-brand__mark">N</span>
+            <span className="dashboard-nav__label">
+              NovaTrend<small>MY ACCOUNT</small>
+            </span>
+          </Link>
           <button
             className="dashboard-sidebar-toggle"
             onClick={() =>
@@ -144,37 +164,40 @@ export function CustomerDashboardLayout() {
               {sidebarCollapsed ? 'Expand' : 'Collapse'}
             </span>
           </button>
-          <NavLink end to="/account">
+          <NavLink end to="/account" onClick={() => setSidebarOpen(false)}>
             <span className="dashboard-nav__icon" aria-hidden="true">
               OV
             </span>
             <span className="dashboard-nav__label">Overview</span>
           </NavLink>
-          <NavLink to="/account/orders">
+          <NavLink to="/account/orders" onClick={() => setSidebarOpen(false)}>
             <span className="dashboard-nav__icon" aria-hidden="true">
               OR
             </span>
             <span className="dashboard-nav__label">Orders</span>
           </NavLink>
-          <NavLink to="/account/addresses">
+          <NavLink
+            to="/account/addresses"
+            onClick={() => setSidebarOpen(false)}
+          >
             <span className="dashboard-nav__icon" aria-hidden="true">
               AD
             </span>
             <span className="dashboard-nav__label">Addresses</span>
           </NavLink>
-          <NavLink to="/account/wishlist">
+          <NavLink to="/account/wishlist" onClick={() => setSidebarOpen(false)}>
             <span className="dashboard-nav__icon" aria-hidden="true">
               WL
             </span>
             <span className="dashboard-nav__label">Wishlist</span>
           </NavLink>
-          <NavLink to="/account/reviews">
+          <NavLink to="/account/reviews" onClick={() => setSidebarOpen(false)}>
             <span className="dashboard-nav__icon" aria-hidden="true">
               RV
             </span>
             <span className="dashboard-nav__label">My reviews</span>
           </NavLink>
-          <NavLink to="/account/security">
+          <NavLink to="/account/security" onClick={() => setSidebarOpen(false)}>
             <span className="dashboard-nav__icon" aria-hidden="true">
               SE
             </span>
@@ -191,7 +214,11 @@ export function CustomerDashboardLayout() {
               'settings.manage',
             ].includes(permission),
           ) && (
-            <NavLink className="customer-dashboard__admin" to="/admin">
+            <NavLink
+              className="customer-dashboard__admin"
+              to="/admin"
+              onClick={() => setSidebarOpen(false)}
+            >
               <span className="dashboard-nav__icon" aria-hidden="true">
                 AD
               </span>
@@ -203,6 +230,14 @@ export function CustomerDashboardLayout() {
           <Outlet context={{ user }} />
         </div>
       </div>
+      {sidebarOpen && (
+        <button
+          className="dashboard-backdrop"
+          onClick={() => setSidebarOpen(false)}
+          type="button"
+          aria-label="Close navigation"
+        />
+      )}
     </div>
   );
 }
