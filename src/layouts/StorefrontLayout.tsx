@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { apiRequest } from '../api/client';
 
 interface PublicPageLink {
@@ -17,6 +17,7 @@ export function StorefrontLayout() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const navigate = useNavigate();
+  const location = useLocation();
   const [pages, setPages] = useState<PublicPageLink[]>([]);
   const [storeSettings, setStoreSettings] = useState<StorefrontSettings | null>(
     null,
@@ -40,6 +41,11 @@ export function StorefrontLayout() {
   }, []);
 
   const storeName = storeSettings?.name?.trim() || 'NovaTrend';
+  const activeShopSort = new URLSearchParams(location.search).get('sort');
+
+  useEffect(() => {
+    setSearchOpen(false);
+  }, [location.pathname, location.search]);
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -62,23 +68,41 @@ export function StorefrontLayout() {
           {storeName}
         </Link>
         <nav className="primary-nav" aria-label="Main navigation">
-          <NavLink end to="/">
+          <Link aria-current={location.pathname === '/' ? 'page' : undefined} to="/">
             Home
-          </NavLink>
-          <NavLink to="/shop">Shop</NavLink>
-          <NavLink to="/shop?sort=newest">New arrivals</NavLink>
+          </Link>
+          <Link
+            aria-current={location.pathname === '/shop' && !activeShopSort ? 'page' : undefined}
+            to="/shop"
+          >
+            Shop all
+          </Link>
+          <Link
+            aria-current={location.pathname === '/shop' && activeShopSort === 'best_selling' ? 'page' : undefined}
+            to="/shop?sort=best_selling"
+          >
+            Best sellers
+          </Link>
+          <Link
+            aria-current={location.pathname === '/shop' && activeShopSort === 'newest' ? 'page' : undefined}
+            to="/shop?sort=newest"
+          >
+            New arrivals
+          </Link>
         </nav>
         <div className="header-actions" aria-label="Store actions">
           <button
             aria-label="Search"
             aria-expanded={searchOpen}
+            aria-controls="store-search-panel"
             className="icon-button"
             onClick={() => setSearchOpen((open) => !open)}
+            title="Search products"
             type="button"
           >
             <SearchIcon />
           </button>
-          <Link aria-label="Account" className="icon-button" to="/account">
+          <Link aria-label="Your account" className="icon-button" to="/account">
             <AccountIcon />
           </Link>
           <Link aria-label="Shopping bag" className="icon-button" to="/cart">
@@ -87,7 +111,7 @@ export function StorefrontLayout() {
         </div>
       </header>
       {searchOpen && (
-        <form className="site-search" onSubmit={submitSearch} role="search">
+        <form className="site-search" id="store-search-panel" onSubmit={submitSearch} role="search">
           <label className="visually-hidden" htmlFor="store-search">
             Search products
           </label>

@@ -71,6 +71,7 @@ a:focus-visible {
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   margin: 0 auto;
+  background: var(--color-white);
   border-bottom: 1px solid var(--color-border);
 }
 
@@ -96,11 +97,19 @@ a:focus-visible {
   gap: clamp(18px, 3vw, 42px);
   font-size: 12px;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .primary-nav a {
   position: relative;
   padding: 8px 0;
+  color: #454545;
+  transition: color 160ms ease;
+}
+
+.primary-nav a:hover,
+.primary-nav a[aria-current='page'] {
+  color: var(--color-ink);
 }
 
 .primary-nav a[aria-current='page']::after {
@@ -130,6 +139,15 @@ a:focus-visible {
   padding: 0;
   border: 0;
   background: transparent;
+  cursor: pointer;
+  transition:
+    color 160ms ease,
+    transform 160ms ease;
+}
+
+.icon-button:hover {
+  color: var(--color-accent);
+  transform: translateY(-1px);
 }
 
 .icon-button:disabled {
@@ -1042,7 +1060,9 @@ a:focus-visible {
   justify-content: flex-end;
   gap: 8px;
   margin: 0 auto;
-  padding: 0 0 18px;
+  padding: 14px 18px 18px;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-white);
 }
 
 .site-search input {
@@ -1985,16 +2005,22 @@ a:focus-visible {
 @media (max-width: 760px) {
   .site-header {
     width: min(100% - 36px, var(--content-width));
-    min-height: 78px;
+    min-height: 68px;
     grid-template-columns: 1fr auto;
   }
 
   .primary-nav {
     grid-column: 1 / -1;
     grid-row: 2;
-    justify-content: center;
-    gap: clamp(18px, 6vw, 36px);
-    padding: 0 0 12px;
+    justify-content: flex-start;
+    gap: clamp(20px, 6vw, 34px);
+    overflow-x: auto;
+    padding: 0 0 10px;
+    scrollbar-width: none;
+  }
+
+  .primary-nav::-webkit-scrollbar {
+    display: none;
   }
 
   .header-actions {
@@ -2216,6 +2242,8 @@ a:focus-visible {
 
   .site-search {
     width: min(100% - 36px, var(--content-width));
+    padding-right: 0;
+    padding-left: 0;
   }
 
   .site-footer {
