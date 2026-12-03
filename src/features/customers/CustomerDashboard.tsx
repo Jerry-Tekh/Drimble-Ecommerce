@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { Link, Outlet, useNavigate } from 'react-router-dom';
 import { ApiClientError, apiRequest } from '../../api/client';
+import { DashboardShell } from '../dashboard/DashboardShell';
 
 interface CustomerUser {
   id: string;
@@ -47,10 +48,6 @@ export function CustomerDashboardLayout() {
   const [user, setUser] = useState<CustomerUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(
-    () => localStorage.getItem('customer-sidebar-collapsed') === 'true',
-  );
-  const [sidebarOpen, setSidebarOpen] = useState(false);
   const navigate = useNavigate();
   useEffect(() => {
     let active = true;
@@ -95,150 +92,42 @@ export function CustomerDashboardLayout() {
         </Link>
       </main>
     );
+  const navigation = [
+    { label: 'Overview', to: '/account' },
+    { label: 'Orders', to: '/account/orders' },
+    { label: 'Addresses', to: '/account/addresses' },
+    { label: 'Wishlist', to: '/account/wishlist' },
+    { label: 'My reviews', to: '/account/reviews' },
+    { label: 'Password & security', to: '/account/security' },
+    {
+      label: 'Store administration',
+      to: '/admin',
+      any: [
+        'analytics.read',
+        'products.read',
+        'orders.read',
+        'staff.manage',
+        'roles.manage',
+        'promotions.manage',
+        'settings.manage',
+        'inventory.read',
+        'payments.read',
+        'customers.read',
+        'content.manage',
+      ],
+    },
+  ];
+
   return (
-    <div
-      className={`customer-dashboard${sidebarCollapsed ? ' customer-dashboard--collapsed' : ''}${sidebarOpen ? ' customer-dashboard--mobile-open' : ''}`}
+    <DashboardShell
+      area="customer"
+      user={user}
+      navigation={navigation}
+      onSignOut={() => void signOut()}
+      error={error}
     >
-      <div className="customer-dashboard__heading">
-        <button
-          className="dashboard-mobile-menu"
-          onClick={() => setSidebarOpen((open) => !open)}
-          type="button"
-          aria-expanded={sidebarOpen}
-          aria-label={sidebarOpen ? 'Close navigation' : 'Open navigation'}
-        >
-          ☰
-        </button>
-        <div>
-          <p className="eyebrow">Your NovaTrend account</p>
-          <h1>Welcome back</h1>
-          <p>{user.email}</p>
-        </div>
-        <button
-          className="button button--outline"
-          onClick={() => void signOut()}
-          type="button"
-        >
-          Sign out
-        </button>
-      </div>
-      {error && (
-        <p className="dashboard-alert" role="alert">
-          {error}
-        </p>
-      )}
-      <div className="customer-dashboard__frame">
-        <nav
-          className="customer-dashboard__nav"
-          aria-label="Account navigation"
-        >
-          <Link
-            className="dashboard-nav__brand"
-            to="/account"
-            title="NovaTrend account"
-          >
-            <span className="dashboard-brand__mark">N</span>
-            <span className="dashboard-nav__label">
-              NovaTrend<small>MY ACCOUNT</small>
-            </span>
-          </Link>
-          <button
-            className="dashboard-sidebar-toggle"
-            onClick={() =>
-              setSidebarCollapsed((collapsed) => {
-                localStorage.setItem(
-                  'customer-sidebar-collapsed',
-                  String(!collapsed),
-                );
-                return !collapsed;
-              })
-            }
-            type="button"
-            aria-expanded={!sidebarCollapsed}
-            aria-label={
-              sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'
-            }
-          >
-            <span aria-hidden="true">{sidebarCollapsed ? '→' : '←'}</span>
-            <span className="dashboard-sidebar-toggle__label">
-              {sidebarCollapsed ? 'Expand' : 'Collapse'}
-            </span>
-          </button>
-          <NavLink end to="/account" onClick={() => setSidebarOpen(false)}>
-            <span className="dashboard-nav__icon" aria-hidden="true">
-              OV
-            </span>
-            <span className="dashboard-nav__label">Overview</span>
-          </NavLink>
-          <NavLink to="/account/orders" onClick={() => setSidebarOpen(false)}>
-            <span className="dashboard-nav__icon" aria-hidden="true">
-              OR
-            </span>
-            <span className="dashboard-nav__label">Orders</span>
-          </NavLink>
-          <NavLink
-            to="/account/addresses"
-            onClick={() => setSidebarOpen(false)}
-          >
-            <span className="dashboard-nav__icon" aria-hidden="true">
-              AD
-            </span>
-            <span className="dashboard-nav__label">Addresses</span>
-          </NavLink>
-          <NavLink to="/account/wishlist" onClick={() => setSidebarOpen(false)}>
-            <span className="dashboard-nav__icon" aria-hidden="true">
-              WL
-            </span>
-            <span className="dashboard-nav__label">Wishlist</span>
-          </NavLink>
-          <NavLink to="/account/reviews" onClick={() => setSidebarOpen(false)}>
-            <span className="dashboard-nav__icon" aria-hidden="true">
-              RV
-            </span>
-            <span className="dashboard-nav__label">My reviews</span>
-          </NavLink>
-          <NavLink to="/account/security" onClick={() => setSidebarOpen(false)}>
-            <span className="dashboard-nav__icon" aria-hidden="true">
-              SE
-            </span>
-            <span className="dashboard-nav__label">Password & security</span>
-          </NavLink>
-          {user.permissions.some((permission) =>
-            [
-              'analytics.read',
-              'products.read',
-              'orders.read',
-              'staff.manage',
-              'roles.manage',
-              'promotions.manage',
-              'settings.manage',
-            ].includes(permission),
-          ) && (
-            <NavLink
-              className="customer-dashboard__admin"
-              to="/admin"
-              onClick={() => setSidebarOpen(false)}
-            >
-              <span className="dashboard-nav__icon" aria-hidden="true">
-                AD
-              </span>
-              <span className="dashboard-nav__label">Store administration</span>
-            </NavLink>
-          )}
-        </nav>
-        <div className="customer-dashboard__content">
-          <Outlet context={{ user }} />
-        </div>
-      </div>
-      {sidebarOpen && (
-        <button
-          className="dashboard-backdrop"
-          onClick={() => setSidebarOpen(false)}
-          type="button"
-          aria-label="Close navigation"
-        />
-      )}
-    </div>
+      <Outlet context={{ user }} />
+    </DashboardShell>
   );
 }
 

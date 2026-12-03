@@ -5,13 +5,21 @@ import {
   useState,
   type FormEvent,
 } from 'react';
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import {
+  Link,
+  Navigate,
+  Outlet,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom';
 import { ApiClientError, apiRequest } from '../../api/client';
+import { canAccessAdmin, DashboardShell } from '../dashboard/DashboardShell';
 
 interface SignedInUser {
   id: string;
   email: string;
   emailVerifiedAt: string | null;
+  roles: string[];
   permissions: string[];
 }
 
@@ -46,10 +54,6 @@ const adminLinks: AdminNavigationLink[] = [
   { label: 'Audit history', to: '/admin/audit', any: ['analytics.read'] },
 ];
 
-const adminPermissionNames = adminLinks.flatMap(
-  (link) => link.any ?? link.all ?? [],
-);
-
 function feedback(error: unknown) {
   return error instanceof ApiClientError
     ? error.message
@@ -58,20 +62,10 @@ function feedback(error: unknown) {
 
 export function AdminLayout() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [user, setUser] = useState<SignedInUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(
-    () => localStorage.getItem('admin-sidebar-collapsed') === 'true',
-  );
-  const [sidebarOpen, setSidebarOpen] = useState(false);
-  function toggleSidebar() {
-    setSidebarCollapsed((collapsed) => {
-      localStorage.setItem('admin-sidebar-collapsed', String(!collapsed));
-      return !collapsed;
-    });
-  }
-
   useEffect(() => {
     let active = true;
     apiRequest<{ user: SignedInUser }>('/auth/me')
@@ -115,9 +109,7 @@ export function AdminLayout() {
         </Link>
       </main>
     );
-  const canOpenAdmin = user.permissions.some((permission) =>
-    adminPermissionNames.includes(permission),
-  );
+  const canOpenAdmin = canAccessAdmin(user.roles, user.permissions);
   if (!canOpenAdmin)
     return (
       <main className="dashboard-message">
@@ -128,115 +120,35 @@ export function AdminLayout() {
       </main>
     );
 
+  const allowedLinks = adminLinks.filter((link) =>
+    link.any
+      ? link.any.some((permission) => user.permissions.includes(permission))
+      : link.all?.every((permission) => user.permissions.includes(permission)),
+  );
+  const requestedLink = adminLinks.find(
+    ({ to }) =>
+      location.pathname === to ||
+      (to !== '/admin' && location.pathname.startsWith(`${to}/`)),
+  );
+  const defaultAdminPath = allowedLinks[0]?.to ?? '/account';
+  if (
+    (location.pathname === '/admin' &&
+      !user.permissions.includes('analytics.read')) ||
+    (requestedLink && !allowedLinks.some(({ to }) => to === requestedLink.to))
+  ) {
+    return <Navigate replace to={defaultAdminPath} />;
+  }
+
   return (
-    <div
-      className={`dashboard-shell dashboard-shell--admin${sidebarCollapsed ? ' dashboard-shell--collapsed' : ''}`}
+    <DashboardShell
+      area="admin"
+      user={user}
+      navigation={adminLinks}
+      onSignOut={() => void signOut()}
+      error={error}
     >
-      <header className="dashboard-topbar">
-        <button
-          className="dashboard-mobile-menu"
-          onClick={() => setSidebarOpen((open) => !open)}
-          type="button"
-          aria-expanded={sidebarOpen}
-          aria-label={sidebarOpen ? 'Close navigation' : 'Open navigation'}
-        >
-          ☰
-        </button>
-        <Link className="wordmark" to="/">
-          Nova<span>Trend</span>
-          <small> · Admin</small>
-        </Link>
-        <div className="dashboard-topbar__actions">
-          <span className="dashboard-user">{user.email}</span>
-          <button
-            className="button button--outline"
-            onClick={() => void signOut()}
-            type="button"
-          >
-            Sign out
-          </button>
-        </div>
-      </header>
-      <div className="dashboard-frame">
-        <nav className="dashboard-nav" aria-label="Admin navigation">
-          <Link
-            className="dashboard-nav__brand"
-            to="/"
-            title="NovaTrend administration"
-          >
-            <span className="dashboard-brand__mark">N</span>
-            <span className="dashboard-nav__label">
-              NovaTrend<small>STORE ADMIN</small>
-            </span>
-          </Link>
-          <button
-            className="dashboard-sidebar-toggle"
-            onClick={toggleSidebar}
-            type="button"
-            aria-expanded={!sidebarCollapsed}
-            aria-label={
-              sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'
-            }
-          >
-            <span aria-hidden="true">{sidebarCollapsed ? '→' : '←'}</span>
-            <span className="dashboard-sidebar-toggle__label">
-              {sidebarCollapsed ? 'Expand' : 'Collapse'}
-            </span>
-          </button>
-          {adminLinks
-            .filter((link) =>
-              link.any
-                ? link.any.some((permission) =>
-                    user.permissions.includes(permission),
-                  )
-                : link.all?.every((permission) =>
-                    user.permissions.includes(permission),
-                  ),
-            )
-            .map(({ label, to }) => (
-              <NavLink
-                end={to === '/admin'}
-                key={to}
-                title={label}
-                to={to}
-                onClick={() => setSidebarOpen(false)}
-              >
-                <span className="dashboard-nav__icon" aria-hidden="true">
-                  {label.slice(0, 2).toUpperCase()}
-                </span>
-                <span className="dashboard-nav__label">{label}</span>
-              </NavLink>
-            ))}
-          <Link
-            className="dashboard-nav__store"
-            title="View storefront"
-            to="/"
-            onClick={() => setSidebarOpen(false)}
-          >
-            <span className="dashboard-nav__icon" aria-hidden="true">
-              ↗
-            </span>
-            <span className="dashboard-nav__label">View storefront</span>
-          </Link>
-        </nav>
-        <main className="dashboard-content">
-          {error && (
-            <p className="dashboard-alert" role="alert">
-              {error}
-            </p>
-          )}
-          <Outlet context={{ user }} />
-        </main>
-      </div>
-      {sidebarOpen && (
-        <button
-          className="dashboard-backdrop"
-          onClick={() => setSidebarOpen(false)}
-          type="button"
-          aria-label="Close navigation"
-        />
-      )}
-    </div>
+      <Outlet context={{ user }} />
+    </DashboardShell>
   );
 }
 

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { apiRequest, ApiClientError } from '../../api/client';
+import { canAccessAdmin } from '../dashboard/DashboardShell';
 
 interface AuthErrorState {
   message: string;
@@ -59,14 +60,19 @@ export function LoginPage() {
     setFeedback(null);
     const formData = new FormData(event.currentTarget);
     try {
-      await apiRequest('/auth/login', {
+      const { user } = await apiRequest<{
+        user: { roles: string[]; permissions: string[] };
+      }>('/auth/login', {
         method: 'POST',
         body: {
           email: formData.get('email'),
           password: formData.get('password'),
         },
       });
-      navigate('/account');
+      navigate(
+        canAccessAdmin(user.roles, user.permissions) ? '/admin' : '/account',
+        { replace: true },
+      );
     } catch (error) {
       setFeedback({ message: authErrorMessage(error), isError: true });
     } finally {
