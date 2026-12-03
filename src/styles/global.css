@@ -4361,6 +4361,80 @@ a:focus-visible {
   }
 }
 
+/* Shared dashboard profile greeting */
+.dashboard-profile {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+.dashboard-profile__icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  place-items: center;
+  border: 1px solid #eadfd9;
+  border-radius: 50%;
+  background: #fff5ef;
+  color: var(--color-accent, #f04424);
+}
+
+.dashboard-profile__icon svg {
+  width: 21px;
+  height: 21px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.dashboard-profile__welcome {
+  overflow: hidden;
+  color: var(--color-muted);
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dashboard-profile__welcome strong {
+  color: var(--color-ink);
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .dashboard-shell--admin .dashboard-profile__welcome {
+    display: inline;
+    max-width: 35vw;
+  }
+}
+
+@media (max-width: 520px) {
+  .dashboard-shell--admin .dashboard-topbar {
+    gap: 9px;
+  }
+
+  .dashboard-shell--admin .dashboard-topbar__actions {
+    gap: 8px;
+  }
+
+  .dashboard-shell--admin .dashboard-profile {
+    gap: 6px;
+  }
+
+  .dashboard-shell--admin .dashboard-profile__icon {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+
+  .dashboard-shell--admin .dashboard-profile__welcome {
+    max-width: 27vw;
+    font-size: 11px;
+  }
+}
+
 /* Shared dashboard shell: the same top bar and drawer on customer and admin views. */
 @media (max-width: 900px) {
   .dashboard-shell--admin,

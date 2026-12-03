@@ -10,8 +10,23 @@ export interface DashboardNavigationItem {
 
 export interface DashboardIdentity {
   email: string;
+  name?: string | null;
   roles: string[];
   permissions: string[];
+}
+
+function getDisplayName(user: DashboardIdentity) {
+  const suppliedName = user.name?.trim();
+  if (suppliedName) return suppliedName;
+
+  const emailName = user.email.split('@')[0] ?? '';
+  const readableName = emailName
+    .replace(/[._+-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return readableName
+    ? readableName.replace(/\b\p{L}/gu, (letter) => letter.toUpperCase())
+    : 'there';
 }
 
 export function canAccessAdmin(roles: string[], permissions: string[]) {
@@ -116,7 +131,17 @@ export function DashboardShell({
           <small>{area === 'admin' ? ' · Admin' : ' · My account'}</small>
         </Link>
         <div className="dashboard-topbar__actions">
-          <span className="dashboard-user">{user.email}</span>
+          <div className="dashboard-profile" aria-label={`Hi, welcome ${getDisplayName(user)}`}>
+            <span className="dashboard-profile__icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="8" r="3.25" />
+                <path d="M5.5 20c.35-3.55 2.8-5.5 6.5-5.5s6.15 1.95 6.5 5.5" />
+              </svg>
+            </span>
+            <span className="dashboard-profile__welcome">
+              Hi, welcome <strong>{getDisplayName(user)}</strong>
+            </span>
+          </div>
           <button
             className="button button--outline"
             onClick={onSignOut}
