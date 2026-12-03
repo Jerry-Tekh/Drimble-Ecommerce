@@ -1,10 +1,45 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { apiRequest } from '../api/client';
+
+interface PublicPageLink {
+  slug: string;
+  title: string;
+}
+
+interface StorefrontSettings {
+  name: string | null;
+  supportEmail: string | null;
+  currency: string;
+}
 
 export function StorefrontLayout() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const navigate = useNavigate();
+  const [pages, setPages] = useState<PublicPageLink[]>([]);
+  const [storeSettings, setStoreSettings] = useState<StorefrontSettings | null>(
+    null,
+  );
+
+  useEffect(() => {
+    let active = true;
+    Promise.all([
+      apiRequest<{ items: PublicPageLink[] }>('/content/pages'),
+      apiRequest<{ settings: StorefrontSettings }>('/content/storefront'),
+    ])
+      .then(([pageResult, settingsResult]) => {
+        if (!active) return;
+        setPages(pageResult.items);
+        setStoreSettings(settingsResult.settings);
+      })
+      .catch(() => undefined);
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const storeName = storeSettings?.name?.trim() || 'NovaTrend';
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -23,8 +58,8 @@ export function StorefrontLayout() {
         <span>Prices shown in Nigerian naira</span>
       </div>
       <header className="site-header">
-        <Link className="wordmark" to="/" aria-label="NovaTrend home">
-          Nova<span>Trend</span>
+        <Link className="wordmark" to="/" aria-label={`${storeName} home`}>
+          {storeName}
         </Link>
         <nav className="primary-nav" aria-label="Main navigation">
           <NavLink end to="/">
@@ -74,7 +109,7 @@ export function StorefrontLayout() {
         <div className="site-footer__main">
           <div>
             <Link className="wordmark wordmark--footer" to="/">
-              Nova<span>Trend</span>
+              {storeName}
             </Link>
             <p>Thoughtful finds for everyday life.</p>
           </div>
@@ -83,10 +118,26 @@ export function StorefrontLayout() {
             <Link to="/account">My account</Link>
             <Link to="/cart">Shopping bag</Link>
           </div>
+          <div className="site-footer__links" aria-label="Store information">
+            <strong>Information</strong>
+            {pages.map((page) => (
+              <Link
+                key={page.slug}
+                to={`/pages/${encodeURIComponent(page.slug)}`}
+              >
+                {page.title}
+              </Link>
+            ))}
+            {storeSettings?.supportEmail && (
+              <a href={`mailto:${storeSettings.supportEmail}`}>
+                Contact support
+              </a>
+            )}
+          </div>
         </div>
         <div className="site-footer__bottom">
           <span>© {new Date().getFullYear()} NovaTrend</span>
-          <span>NGN · Single-vendor store</span>
+          <span>{storeSettings?.currency ?? 'NGN'} · Single-vendor store</span>
         </div>
       </footer>
     </>

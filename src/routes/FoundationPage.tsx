@@ -1,12 +1,6 @@
 import { useEffect, useState } from 'react';
 import { apiRequest } from '../api/client';
-import { HomePage } from '../features/catalog/CatalogPages';
-
-interface HomepageSection {
-  key: string;
-  title: string;
-  body: string;
-}
+import { Homepage, type HomepageSection } from '../features/content/Homepage';
 
 export function FoundationPage() {
   const [sections, setSections] = useState<HomepageSection[]>([]);
@@ -21,22 +15,5 @@ export function FoundationPage() {
       active = false;
     };
   }, []);
-  return (
-    <>
-      {sections.length > 0 && (
-        <aside
-          className="cms-homepage-sections"
-          aria-label="Store announcements"
-        >
-          {sections.map((section) => (
-            <section key={section.key}>
-              <h2>{section.title}</h2>
-              <p>{section.body}</p>
-            </section>
-          ))}
-        </aside>
-      )}
-      <HomePage />
-    </>
-  );
+  return <Homepage sections={sections} />;
 }

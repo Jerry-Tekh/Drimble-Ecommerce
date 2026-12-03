@@ -14,7 +14,7 @@ import type {
 } from '../../api/contracts.ts';
 import { ApiClientError, apiRequest } from '../../api/client';
 
-type Resource<T> =
+export type Resource<T> =
   | { status: 'loading' }
   | { status: 'error'; message: string }
   | { status: 'success'; data: T };
@@ -39,7 +39,7 @@ interface CartPricingQuote {
   }>;
 }
 
-function useResource<T>(path: string): Resource<T> {
+export function useResource<T>(path: string): Resource<T> {
   const [resource, setResource] = useState<Resource<T>>({ status: 'loading' });
 
   useEffect(() => {
@@ -147,7 +147,7 @@ function ProductCard({
   );
 }
 
-function CatalogState({
+export function CatalogState({
   resource,
   emptyTitle,
 }: {
@@ -180,7 +180,7 @@ function CatalogState({
   );
 }
 
-function CategorySection() {
+export function CategorySection() {
   const resource = useResource<{ items: CatalogCategory[] }>('/categories');
   if (resource.status === 'loading') {
     return (
@@ -230,145 +230,6 @@ function CategorySection() {
         </Link>
       ))}
     </div>
-  );
-}
-
-export function HomePage() {
-  const featured = useResource<CatalogProductPage>(
-    '/products?featuredOnly=true&pageSize=4',
-  );
-  const newArrivals = useResource<CatalogProductPage>(
-    '/products?sort=newest&pageSize=4',
-  );
-
-  return (
-    <main>
-      <section className="home-hero">
-        <div className="home-hero__copy">
-          <p className="eyebrow">Everyday, considered</p>
-          <h1>
-            A little more
-            <br />
-            <span>you.</span>
-          </h1>
-          <p className="home-hero__description">
-            Discover thoughtful finds for the way you live, work, and unwind.
-          </p>
-          <Link className="button button--primary" to="/shop">
-            Explore the collection <span aria-hidden="true">→</span>
-          </Link>
-          <p className="home-hero__note">
-            A fresh edit, made for everyday life.
-          </p>
-        </div>
-        <div className="home-hero__visual">
-          <img
-            alt="Model in a bright, relaxed contemporary outfit"
-            className="home-hero__image"
-            fetchPriority="high"
-            src="/assets/hero-editorial.jpg"
-          />
-          <div className="home-hero__stamp">
-            <span>THE</span>
-            <strong>NEW</strong>
-            <span>EDIT</span>
-          </div>
-          <p className="home-hero__caption">Find your next favourite</p>
-        </div>
-      </section>
-
-      <section className="benefit-strip" aria-label="Store highlights">
-        <div className="benefit">
-          <span aria-hidden="true" className="benefit__mark">
-            01
-          </span>
-          <div>
-            <h2>Thoughtful finds</h2>
-            <p>A considered collection</p>
-          </div>
-        </div>
-        <div className="benefit">
-          <span aria-hidden="true" className="benefit__mark">
-            02
-          </span>
-          <div>
-            <h2>Clear details</h2>
-            <p>Know what you are choosing</p>
-          </div>
-        </div>
-        <div className="benefit">
-          <span aria-hidden="true" className="benefit__mark">
-            03
-          </span>
-          <div>
-            <h2>NGN pricing</h2>
-            <p>Prices shown in Nigerian naira</p>
-          </div>
-        </div>
-      </section>
-
-      <section className="store-section store-section--categories">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">Find your thing</p>
-            <h2>Shop by collection</h2>
-          </div>
-          <Link className="text-link" to="/shop">
-            View all <span aria-hidden="true">→</span>
-          </Link>
-        </div>
-        <CategorySection />
-      </section>
-
-      <section className="store-section store-section--products">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">Picked for you</p>
-            <h2>Featured finds</h2>
-          </div>
-          <Link className="text-link" to="/shop?featuredOnly=true">
-            View all <span aria-hidden="true">→</span>
-          </Link>
-        </div>
-        <CatalogState
-          emptyTitle="New featured products are on their way."
-          resource={featured}
-        />
-      </section>
-
-      <section className="campaign-band">
-        <div className="campaign-band__copy">
-          <p className="eyebrow">The everyday edit</p>
-          <h2>Small details. Better days.</h2>
-          <p>Explore a growing collection selected with you in mind.</p>
-          <Link className="button button--light" to="/shop">
-            Discover more <span aria-hidden="true">→</span>
-          </Link>
-        </div>
-        <img
-          alt=""
-          className="campaign-band__image"
-          loading="lazy"
-          src="/assets/category-home.jpg"
-        />
-      </section>
-
-      <section className="store-section store-section--products">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">Just landed</p>
-            <h2>New arrivals</h2>
-          </div>
-          <Link className="text-link" to="/shop?sort=newest">
-            View all <span aria-hidden="true">→</span>
-          </Link>
-        </div>
-        <CatalogState
-          emptyTitle="New arrivals will appear here as soon as they are published."
-          resource={newArrivals}
-        />
-      </section>
-    </main>
   );
 }
 

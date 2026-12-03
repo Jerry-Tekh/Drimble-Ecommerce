@@ -45,8 +45,13 @@ import {
   AdminReviewsPage,
   AdminSettingsPage,
   AdminHomepageContentPage,
+  AdminNewsletterPage,
 } from '../features/admin/AdminWorkspacePages';
 import { ContentPage } from '../features/content/ContentPage';
+import {
+  NewsletterConfirmationPage,
+  NewsletterUnsubscribePage,
+} from '../features/content/Newsletter';
 
 function NotFoundPage() {
   return (
@@ -71,6 +76,14 @@ export function App() {
         <Route path="checkout" element={<CheckoutPage />} />
         <Route path="payments/callback" element={<PaymentCallbackPage />} />
         <Route path="pages/:slug" element={<ContentPage />} />
+        <Route
+          path="newsletter/confirm"
+          element={<NewsletterConfirmationPage />}
+        />
+        <Route
+          path="newsletter/unsubscribe"
+          element={<NewsletterUnsubscribePage />}
+        />
         <Route path="login" element={<LoginPage />} />
         <Route path="register" element={<RegisterPage />} />
         <Route path="forgot-password" element={<ForgotPasswordPage />} />
@@ -100,6 +113,7 @@ export function App() {
         <Route path="reviews" element={<AdminReviewsPage />} />
         <Route path="content" element={<AdminContentPage />} />
         <Route path="homepage-content" element={<AdminHomepageContentPage />} />
+        <Route path="newsletter" element={<AdminNewsletterPage />} />
         <Route path="settings" element={<AdminSettingsPage />} />
         <Route path="team" element={<AdminTeamPage />} />
         <Route path="audit" element={<AdminAuditPage />} />

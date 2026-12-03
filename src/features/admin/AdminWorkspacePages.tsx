@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { ApiClientError, apiRequest } from '../../api/client';
+import { ApiClientError, apiRequest, apiUpload } from '../../api/client';
 
 function message(error: unknown) {
   return error instanceof ApiClientError
@@ -819,24 +819,51 @@ interface HomepageSection {
   id: string;
   key: string;
   title: string;
+  eyebrow: string;
   body: string;
+  imageMediaAssetId: string | null;
+  imageUrl: string | null;
+  imageAlt: string;
+  ctaLabel: string;
+  ctaHref: string;
+  secondaryCtaLabel: string;
+  secondaryCtaHref: string;
+  items: string[];
   position: number;
   isPublished: boolean;
 }
 
+interface HomepageMediaAsset {
+  id: string;
+  secureUrl: string | null;
+  status: string;
+}
+
 export function AdminHomepageContentPage() {
   const [items, setItems] = useState<HomepageSection[]>([]);
+  const [mediaAssets, setMediaAssets] = useState<HomepageMediaAsset[]>([]);
   const [editing, setEditing] = useState<HomepageSection | null>(null);
+  const [selectedImageId, setSelectedImageId] = useState('');
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [busy, setBusy] = useState(false);
-  const load = useCallback(
-    () =>
-      apiRequest<{ items: HomepageSection[] }>('/admin/content/homepage')
-        .then(({ items: rows }) => setItems(rows))
-        .catch((reason: unknown) => setError(message(reason))),
-    [],
-  );
+  const load = useCallback(async () => {
+    try {
+      const [sectionResult, mediaResult] = await Promise.all([
+        apiRequest<{ items: HomepageSection[] }>('/admin/content/homepage'),
+        apiRequest<{ items: HomepageMediaAsset[] }>('/admin/media'),
+      ]);
+      setItems(sectionResult.items);
+      setMediaAssets(
+        mediaResult.items.filter(
+          (asset) => asset.status === 'ACTIVE' && asset.secureUrl,
+        ),
+      );
+      setError('');
+    } catch (reason) {
+      setError(message(reason));
+    }
+  }, []);
   useEffect(() => {
     void load();
   }, [load]);
@@ -846,7 +873,19 @@ export function AdminHomepageContentPage() {
     const key = String(data.get('key') ?? '').trim();
     const payload = {
       title: String(data.get('title') ?? '').trim(),
+      eyebrow: String(data.get('eyebrow') ?? '').trim(),
       body: String(data.get('body') ?? '').trim(),
+      imageMediaAssetId: selectedImageId || null,
+      imageAlt: String(data.get('imageAlt') ?? '').trim(),
+      ctaLabel: String(data.get('ctaLabel') ?? '').trim(),
+      ctaHref: String(data.get('ctaHref') ?? '').trim(),
+      secondaryCtaLabel: String(data.get('secondaryCtaLabel') ?? '').trim(),
+      secondaryCtaHref: String(data.get('secondaryCtaHref') ?? '').trim(),
+      items: String(data.get('items') ?? '')
+        .split('\n')
+        .map((item) => item.trim())
+        .filter(Boolean)
+        .slice(0, 8),
       position: Number(data.get('position')),
       isPublished: data.get('isPublished') === 'on',
     };
@@ -859,6 +898,7 @@ export function AdminHomepageContentPage() {
         body: payload,
       });
       setEditing(null);
+      setSelectedImageId('');
       setSuccess('Homepage section saved.');
       await load();
     } catch (reason) {
@@ -867,6 +907,37 @@ export function AdminHomepageContentPage() {
       setBusy(false);
     }
   }
+
+  async function uploadHomepageImage(file: File) {
+    setBusy(true);
+    setError('');
+    try {
+      const result = await apiUpload<{ asset: { id: string } }>(
+        '/admin/media/uploads',
+        (() => {
+          const formData = new FormData();
+          formData.append('file', file);
+          return formData;
+        })(),
+      );
+      setSelectedImageId(result.asset.id);
+      await load();
+      setSuccess(
+        'Image uploaded to Cloudinary. Save the section to publish its use.',
+      );
+    } catch (reason) {
+      setError(message(reason));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  function editSection(item: HomepageSection | null) {
+    setEditing(item);
+    setSelectedImageId(item?.imageMediaAssetId ?? '');
+    setSuccess('');
+  }
+
   return (
     <section className="admin-page">
       <div className="dashboard-page-heading">
@@ -874,13 +945,14 @@ export function AdminHomepageContentPage() {
           <p className="eyebrow">Storefront content</p>
           <h1>Homepage sections</h1>
           <p>
-            Published notices appear above the storefront homepage. Text is
-            rendered safely without HTML.
+            Manage the homepage hero, campaign panels, service details, and
+            section headings. Images upload to Cloudinary and remain linked to
+            the media library.
           </p>
         </div>
         <button
           className="button button--outline"
-          onClick={() => setEditing(null)}
+          onClick={() => editSection(null)}
           type="button"
         >
           New section
@@ -910,9 +982,16 @@ export function AdminHomepageContentPage() {
               </div>
               <p className="dashboard-muted">{item.key}</p>
               <p>{item.body}</p>
+              {item.imageUrl && (
+                <img
+                  className="admin-homepage-image-preview"
+                  src={item.imageUrl}
+                  alt={item.imageAlt}
+                />
+              )}
               <button
                 className="text-button"
-                onClick={() => setEditing(item)}
+                onClick={() => editSection(item)}
                 type="button"
               >
                 Edit section
@@ -931,6 +1010,11 @@ export function AdminHomepageContentPage() {
           onSubmit={(event) => void save(event)}
         >
           <h2>{editing ? 'Edit section' : 'Create section'}</h2>
+          <p className="field-hint">
+            Use keys such as hero, campaign-primary, campaign-secondary, trust,
+            featured-products, best-sellers, new-arrivals, testimonials, and
+            newsletter.
+          </p>
           <label>
             Key
             <input
@@ -952,12 +1036,112 @@ export function AdminHomepageContentPage() {
             />
           </label>
           <label>
+            Eyebrow
+            <input
+              defaultValue={editing?.eyebrow ?? ''}
+              maxLength={100}
+              name="eyebrow"
+            />
+          </label>
+          <label>
             Text
             <textarea
               defaultValue={editing?.body ?? ''}
-              maxLength={2000}
+              maxLength={4000}
               name="body"
               rows={5}
+            />
+          </label>
+          <label>
+            Cloudinary image
+            <select
+              onChange={(event) => setSelectedImageId(event.target.value)}
+              value={selectedImageId}
+            >
+              <option value="">No image</option>
+              {mediaAssets.map((asset) => (
+                <option key={asset.id} value={asset.id}>
+                  {asset.id.slice(0, 8)} · Cloudinary image
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Upload image to Cloudinary
+            <input
+              accept="image/jpeg,image/png,image/webp"
+              disabled={busy}
+              onChange={(event) => {
+                const file = event.currentTarget.files?.[0];
+                if (file) void uploadHomepageImage(file);
+                event.currentTarget.value = '';
+              }}
+              type="file"
+            />
+          </label>
+          {selectedImageId &&
+            mediaAssets.find((asset) => asset.id === selectedImageId)
+              ?.secureUrl && (
+              <img
+                className="admin-homepage-image-preview"
+                src={
+                  mediaAssets.find((asset) => asset.id === selectedImageId)
+                    ?.secureUrl ?? ''
+                }
+                alt="Selected Cloudinary upload preview"
+              />
+            )}
+          <label>
+            Image alt text
+            <input
+              defaultValue={editing?.imageAlt ?? ''}
+              maxLength={240}
+              name="imageAlt"
+            />
+          </label>
+          <div className="admin-form-grid">
+            <label>
+              Primary button label
+              <input
+                defaultValue={editing?.ctaLabel ?? ''}
+                maxLength={80}
+                name="ctaLabel"
+              />
+            </label>
+            <label>
+              Primary link
+              <input
+                defaultValue={editing?.ctaHref ?? ''}
+                maxLength={500}
+                name="ctaHref"
+                placeholder="/shop or https://…"
+              />
+            </label>
+            <label>
+              Secondary button label
+              <input
+                defaultValue={editing?.secondaryCtaLabel ?? ''}
+                maxLength={80}
+                name="secondaryCtaLabel"
+              />
+            </label>
+            <label>
+              Secondary link
+              <input
+                defaultValue={editing?.secondaryCtaHref ?? ''}
+                maxLength={500}
+                name="secondaryCtaHref"
+                placeholder="/shop or https://…"
+              />
+            </label>
+          </div>
+          <label>
+            Trust and service items (one per line, up to 8)
+            <textarea
+              defaultValue={editing?.items.join('\n') ?? ''}
+              maxLength={1600}
+              name="items"
+              rows={4}
             />
           </label>
           <label>
@@ -989,13 +1173,158 @@ export function AdminHomepageContentPage() {
           {editing && (
             <button
               className="button button--outline"
-              onClick={() => setEditing(null)}
+              onClick={() => editSection(null)}
               type="button"
             >
               Cancel editing
             </button>
           )}
         </form>
+      </div>
+    </section>
+  );
+}
+
+interface NewsletterSubscriberRow {
+  id: string;
+  email: string;
+  status: 'PENDING' | 'SUBSCRIBED' | 'UNSUBSCRIBED';
+  consentedAt: string;
+  confirmedAt: string | null;
+  unsubscribedAt: string | null;
+  createdAt: string;
+}
+
+export function AdminNewsletterPage() {
+  const [items, setItems] = useState<NewsletterSubscriberRow[]>([]);
+  const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [exporting, setExporting] = useState(false);
+  const [totalItems, setTotalItems] = useState(0);
+  const load = useCallback(() => {
+    setLoading(true);
+    apiRequest<{
+      items: NewsletterSubscriberRow[];
+      pagination: { totalItems: number };
+    }>('/admin/newsletter/subscribers?pageSize=50')
+      .then(({ items: rows, pagination }) => {
+        setItems(rows);
+        setTotalItems(pagination.totalItems);
+        setError('');
+      })
+      .catch((reason: unknown) => setError(message(reason)))
+      .finally(() => setLoading(false));
+  }, []);
+  useEffect(() => load(), [load]);
+
+  async function downloadSubscribers() {
+    setExporting(true);
+    setError('');
+    let allItems: NewsletterSubscriberRow[] = [];
+    try {
+      const firstPage = await apiRequest<{
+        items: NewsletterSubscriberRow[];
+        pagination: { totalPages: number };
+      }>('/admin/newsletter/subscribers?page=1&pageSize=50');
+      allItems = firstPage.items;
+      for (let page = 2; page <= firstPage.pagination.totalPages; page += 1) {
+        const result = await apiRequest<{ items: NewsletterSubscriberRow[] }>(
+          `/admin/newsletter/subscribers?page=${page}&pageSize=50`,
+        );
+        allItems.push(...result.items);
+      }
+    } catch (reason) {
+      setError(message(reason));
+      setExporting(false);
+      return;
+    }
+    const active = allItems.filter((item) => item.status === 'SUBSCRIBED');
+    const csv = [
+      'email,consented_at,confirmed_at',
+      ...active.map((item) =>
+        [item.email, item.consentedAt, item.confirmedAt ?? '']
+          .map((value) => `"${value.replaceAll('"', '""')}"`)
+          .join(','),
+      ),
+    ].join('\r\n');
+    const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'novatrend-newsletter-subscribers.csv';
+    link.click();
+    URL.revokeObjectURL(url);
+    setExporting(false);
+  }
+
+  return (
+    <section className="admin-page">
+      <div className="dashboard-page-heading">
+        <div>
+          <p className="eyebrow">Storefront content</p>
+          <h1>Newsletter subscribers</h1>
+          <p>
+            {totalItems} stored subscriptions. Only confirmed subscribers are
+            included in the export.
+          </p>
+        </div>
+        <div className="dashboard-page-heading__actions">
+          <button
+            className="button button--outline"
+            onClick={load}
+            type="button"
+          >
+            Refresh
+          </button>
+          <button
+            className="button button--primary"
+            disabled={exporting || totalItems === 0}
+            onClick={() => void downloadSubscribers()}
+            type="button"
+          >
+            {exporting ? 'Preparing export…' : 'Export confirmed emails'}
+          </button>
+        </div>
+      </div>
+      {error && (
+        <p className="dashboard-alert" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="dashboard-panel responsive-table">
+        <table>
+          <thead>
+            <tr>
+              <th>Email</th>
+              <th>Status</th>
+              <th>Consent recorded</th>
+              <th>Confirmed</th>
+            </tr>
+          </thead>
+          <tbody>
+            {items.map((item) => (
+              <tr key={item.id}>
+                <td>{item.email}</td>
+                <td>
+                  <span className="status-pill">
+                    {item.status.toLowerCase()}
+                  </span>
+                </td>
+                <td>{new Date(item.consentedAt).toLocaleString()}</td>
+                <td>
+                  {item.confirmedAt
+                    ? new Date(item.confirmedAt).toLocaleString()
+                    : '—'}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {loading && <p role="status">Loading subscribers…</p>}
+        {!loading && items.length === 0 && !error && (
+          <p className="dashboard-empty">
+            No newsletter signups have been recorded yet.
+          </p>
+        )}
       </div>
     </section>
   );

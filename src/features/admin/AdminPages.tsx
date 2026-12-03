@@ -36,6 +36,7 @@ const adminLinks: AdminNavigationLink[] = [
     to: '/admin/homepage-content',
     any: ['content.manage'],
   },
+  { label: 'Newsletter', to: '/admin/newsletter', any: ['content.manage'] },
   { label: 'Store settings', to: '/admin/settings', any: ['settings.manage'] },
   {
     label: 'Staff & roles',
