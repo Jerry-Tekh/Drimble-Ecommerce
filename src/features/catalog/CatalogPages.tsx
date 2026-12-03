@@ -564,6 +564,8 @@ export function ProductPage() {
   const [selectedVariantId, setSelectedVariantId] = useState('');
   const [cartBusy, setCartBusy] = useState(false);
   const [cartFeedback, setCartFeedback] = useState('');
+  const [wishlistBusy, setWishlistBusy] = useState(false);
+  const [wishlistFeedback, setWishlistFeedback] = useState('');
 
   if (resource.status === 'loading') {
     return (
@@ -604,6 +606,28 @@ export function ProductPage() {
       );
     } finally {
       setCartBusy(false);
+    }
+  }
+
+  async function saveSelectedVariant() {
+    setWishlistBusy(true);
+    setWishlistFeedback('');
+    try {
+      await apiRequest('/account/wishlist', {
+        method: 'POST',
+        body: { variantId: selectedVariant.id },
+      });
+      setWishlistFeedback('Saved to your wishlist.');
+    } catch (error) {
+      setWishlistFeedback(
+        error instanceof ApiClientError && error.status === 401
+          ? 'Sign in to save this product.'
+          : error instanceof ApiClientError
+            ? error.message
+            : 'We could not update your wishlist. Please try again.',
+      );
+    } finally {
+      setWishlistBusy(false);
     }
   }
 
@@ -683,6 +707,14 @@ export function ProductPage() {
           >
             {cartBusy ? 'Adding…' : 'Add to bag'}
           </button>
+          <button
+            className="button button--outline product-wishlist-button"
+            disabled={wishlistBusy}
+            onClick={() => void saveSelectedVariant()}
+            type="button"
+          >
+            {wishlistBusy ? 'Saving…' : 'Save to wishlist'}
+          </button>
           {cartFeedback && (
             <p className="cart-feedback" role="status">
               {cartFeedback}
@@ -693,6 +725,23 @@ export function ProductPage() {
                 </>
               )}
               {cartFeedback.startsWith('Sign in') && (
+                <>
+                  {' '}
+                  <Link to="/login">Sign in</Link>
+                </>
+              )}
+            </p>
+          )}
+          {wishlistFeedback && (
+            <p className="cart-feedback" role="status">
+              {wishlistFeedback}
+              {wishlistFeedback.startsWith('Saved') && (
+                <>
+                  {' '}
+                  <Link to="/account/wishlist">View wishlist</Link>
+                </>
+              )}
+              {wishlistFeedback.startsWith('Sign in') && (
                 <>
                   {' '}
                   <Link to="/login">Sign in</Link>
@@ -1106,10 +1155,7 @@ export function CartPage() {
                 {quoteError}
               </p>
             )}
-            <Link
-              className="button button--primary"
-              to="/checkout"
-            >
+            <Link className="button button--primary" to="/checkout">
               Continue to checkout
             </Link>
             <span className="cart-summary__note">

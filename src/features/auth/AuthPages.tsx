@@ -1,13 +1,6 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { apiRequest, ApiClientError } from '../../api/client';
-
-interface AuthUser {
-  id: string;
-  email: string;
-  emailVerifiedAt: string | null;
-  permissions: string[];
-}
 
 interface AuthErrorState {
   message: string;
@@ -352,97 +345,5 @@ export function ResetPasswordPage() {
         <Link to="/login">Return to sign in</Link>
       </p>
     </AuthLayout>
-  );
-}
-
-export function AccountPage() {
-  const [user, setUser] = useState<AuthUser | null>(null);
-  const [feedback, setFeedback] = useState<AuthErrorState | null>(null);
-  const [busy, setBusy] = useState(true);
-
-  useEffect(() => {
-    let active = true;
-    apiRequest<{ user: AuthUser }>('/auth/me')
-      .then((result) => {
-        if (active) setUser(result.user);
-      })
-      .catch((error: unknown) => {
-        if (active) {
-          setFeedback({ message: authErrorMessage(error), isError: true });
-        }
-      })
-      .finally(() => {
-        if (active) setBusy(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
-
-  async function signOut() {
-    setBusy(true);
-    try {
-      await apiRequest('/auth/logout', { method: 'POST' });
-      setUser(null);
-      setFeedback({ message: 'You have signed out.', isError: false });
-    } catch (error) {
-      setFeedback({ message: authErrorMessage(error), isError: true });
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <main className="account-page">
-      <p className="eyebrow">Your account</p>
-      <h1>Account overview</h1>
-      {busy && <p role="status">Loading your account…</p>}
-      <AuthFeedback state={feedback} />
-      {user && (
-        <section className="account-card">
-          <h2>Profile</h2>
-          <p>{user.email}</p>
-          <p>
-            {user.emailVerifiedAt ? 'Email verified' : 'Email not verified'}
-          </p>
-          <p>
-            <Link to="/account/orders">View your orders</Link>
-          </p>
-          {user.permissions.includes('products.read') && (
-            <p>
-              <Link to="/admin/products">Manage the product catalog</Link>
-            </p>
-          )}
-          {user.permissions.includes('orders.read') && (
-            <p>
-              <Link to="/admin/orders">Manage orders</Link>
-            </p>
-          )}
-          {user.permissions.includes('settings.manage') && (
-            <p>
-              <Link to="/admin/shipping">Manage delivery settings</Link>
-            </p>
-          )}
-          {user.permissions.includes('promotions.manage') && (
-            <p>
-              <Link to="/admin/promotions">Manage promotions</Link>
-            </p>
-          )}
-          <button
-            className="button button--primary"
-            disabled={busy}
-            onClick={() => void signOut()}
-            type="button"
-          >
-            Sign out
-          </button>
-        </section>
-      )}
-      {!user && !busy && (
-        <Link className="button button--primary" to="/login">
-          Sign in
-        </Link>
-      )}
-    </main>
   );
 }
