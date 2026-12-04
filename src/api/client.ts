@@ -2,6 +2,7 @@ import type { ApiErrorResponse } from './contracts.ts';
 
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '') || '/api/v1';
+let csrfTokenValue: string | null = null;
 
 export class ApiClientError extends Error {
   constructor(
@@ -14,12 +15,18 @@ export class ApiClientError extends Error {
   }
 }
 
-function csrfToken() {
-  return document.cookie
-    .split(';')
-    .map((part) => part.trim())
-    .find((part) => part.startsWith('nt_csrf='))
-    ?.slice('nt_csrf='.length);
+function rememberCsrfToken(payload: unknown) {
+  if (
+    typeof payload !== 'object' ||
+    payload === null ||
+    !('csrfToken' in payload)
+  ) {
+    return;
+  }
+  const token = payload.csrfToken;
+  if (typeof token === 'string' && token.length > 0) {
+    csrfTokenValue = token;
+  }
 }
 
 async function parseResponse<T>(response: Response): Promise<T> {
@@ -42,9 +49,8 @@ async function parseResponse<T>(response: Response): Promise<T> {
 function requestHeaders(method: string) {
   const headers = new Headers({ accept: 'application/json' });
   if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
-    const token = csrfToken();
-    if (token) {
-      headers.set('x-csrf-token', token);
+    if (csrfTokenValue) {
+      headers.set('x-csrf-token', csrfTokenValue);
     }
   }
   return headers;
@@ -69,7 +75,13 @@ export async function apiRequest<T>(
     credentials: 'include',
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
   });
-  return parseResponse<T>(response);
+  const result = await parseResponse<T>(response);
+  if (path === '/auth/login' || path === '/auth/me') {
+    rememberCsrfToken(result);
+  } else if (path === '/auth/logout') {
+    csrfTokenValue = null;
+  }
+  return result;
 }
 
 export async function apiUpload<T>(
