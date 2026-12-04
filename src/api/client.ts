@@ -3,6 +3,18 @@ import type { ApiErrorResponse } from './contracts.ts';
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL?.replace(/\/+$/, '') || '/api/v1';
 let csrfTokenValue: string | null = null;
+let accessTokenValue: string | null = null;
+const csrfExemptMutationPaths = new Set([
+  '/auth/login',
+  '/auth/register',
+  '/auth/verification/resend',
+  '/auth/verify-email',
+  '/auth/password/forgot',
+  '/auth/password/reset',
+  '/newsletter/subscribe',
+  '/newsletter/confirm',
+  '/newsletter/unsubscribe',
+]);
 
 export class ApiClientError extends Error {
   constructor(
@@ -15,17 +27,13 @@ export class ApiClientError extends Error {
   }
 }
 
-function rememberCsrfToken(payload: unknown) {
-  if (
-    typeof payload !== 'object' ||
-    payload === null ||
-    !('csrfToken' in payload)
-  ) {
-    return;
+function rememberAuthTokens(payload: unknown) {
+  if (typeof payload !== 'object' || payload === null) return;
+  if ('csrfToken' in payload && typeof payload.csrfToken === 'string') {
+    csrfTokenValue = payload.csrfToken;
   }
-  const token = payload.csrfToken;
-  if (typeof token === 'string' && token.length > 0) {
-    csrfTokenValue = token;
+  if ('accessToken' in payload && typeof payload.accessToken === 'string') {
+    accessTokenValue = payload.accessToken;
   }
 }
 
@@ -46,14 +54,85 @@ async function parseResponse<T>(response: Response): Promise<T> {
   return result as T;
 }
 
-function requestHeaders(method: string) {
+function requestHeaders(includeAccessToken = true) {
   const headers = new Headers({ accept: 'application/json' });
-  if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
-    if (csrfTokenValue) {
-      headers.set('x-csrf-token', csrfTokenValue);
-    }
+  if (includeAccessToken && accessTokenValue) {
+    headers.set('authorization', `Bearer ${accessTokenValue}`);
+  }
+  if (csrfTokenValue) {
+    headers.set('x-csrf-token', csrfTokenValue);
   }
   return headers;
+}
+
+async function refreshAuthTokens() {
+  csrfTokenValue = null;
+  accessTokenValue = null;
+  const response = await fetch(`${API_BASE_URL}/auth/me`, {
+    headers: { accept: 'application/json' },
+    credentials: 'include',
+  });
+  const payload = await parseResponse<unknown>(response);
+  rememberAuthTokens(payload);
+}
+
+async function ensureCsrfToken(path: string, method: string) {
+  if (
+    ['GET', 'HEAD', 'OPTIONS'].includes(method.toUpperCase()) ||
+    csrfExemptMutationPaths.has(path) ||
+    csrfTokenValue
+  ) {
+    return;
+  }
+
+  await refreshAuthTokens();
+  if (!csrfTokenValue || !accessTokenValue) {
+    throw new ApiClientError(
+      403,
+      'CSRF_TOKEN_UNAVAILABLE',
+      'The request could not be verified. Please sign in again.',
+    );
+  }
+}
+
+async function requestWithCsrfRecovery<T>(
+  path: string,
+  init: RequestInit,
+): Promise<T> {
+  const send = (requestInit: RequestInit) =>
+    fetch(`${API_BASE_URL}${path}`, requestInit);
+
+  try {
+    return await parseResponse<T>(await send(init));
+  } catch (error) {
+    if (
+      !(error instanceof ApiClientError) ||
+      !['CSRF_VALIDATION_FAILED', 'AUTHENTICATION_REQUIRED'].includes(
+        error.code,
+      ) ||
+      path === '/auth/me'
+    ) {
+      throw error;
+    }
+
+    try {
+      await refreshAuthTokens();
+    } catch {
+      accessTokenValue = null;
+      csrfTokenValue = null;
+      throw error;
+    }
+    if (!csrfTokenValue || !accessTokenValue) {
+      throw error;
+    }
+
+    const retryHeaders = new Headers(init.headers);
+    retryHeaders.set('authorization', `Bearer ${accessTokenValue}`);
+    retryHeaders.set('x-csrf-token', csrfTokenValue);
+    return parseResponse<T>(
+      await send({ ...init, headers: retryHeaders }),
+    );
+  }
 }
 
 export async function apiRequest<T>(
@@ -61,7 +140,8 @@ export async function apiRequest<T>(
   options: { method?: string; body?: unknown; headers?: HeadersInit } = {},
 ): Promise<T> {
   const method = options.method ?? 'GET';
-  const headers = requestHeaders(method);
+  await ensureCsrfToken(path, method);
+  const headers = requestHeaders(path !== '/auth/me');
   new Headers(options.headers).forEach((value, name) => {
     headers.set(name, value);
   });
@@ -69,17 +149,17 @@ export async function apiRequest<T>(
     headers.set('content-type', 'application/json');
   }
 
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const result = await requestWithCsrfRecovery<T>(path, {
     method,
     headers,
     credentials: 'include',
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
   });
-  const result = await parseResponse<T>(response);
   if (path === '/auth/login' || path === '/auth/me') {
-    rememberCsrfToken(result);
+    rememberAuthTokens(result);
   } else if (path === '/auth/logout') {
     csrfTokenValue = null;
+    accessTokenValue = null;
   }
   return result;
 }
@@ -88,11 +168,12 @@ export async function apiUpload<T>(
   path: string,
   body: FormData,
 ): Promise<T> {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  await ensureCsrfToken(path, 'POST');
+  const result = await requestWithCsrfRecovery<T>(path, {
     method: 'POST',
-    headers: requestHeaders('POST'),
+    headers: requestHeaders(),
     credentials: 'include',
     body,
   });
-  return parseResponse<T>(response);
+  return result;
 }
