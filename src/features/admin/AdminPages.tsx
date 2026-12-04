@@ -420,9 +420,9 @@ interface RoleRecord {
 interface StaffRecord {
   id: string;
   email: string;
+  role: { id: string; name: string };
   status: string;
   createdAt: string;
-  roles: Array<{ id: string; name: string }>;
 }
 
 export function AdminTeamPage() {
@@ -433,7 +433,7 @@ export function AdminTeamPage() {
   const [roleName, setRoleName] = useState('');
   const [editingRole, setEditingRole] = useState<RoleRecord | null>(null);
   const [selectedPermissions, setSelectedPermissions] = useState<string[]>([]);
-  const [assignments, setAssignments] = useState<Record<string, string[]>>({});
+  const [assignments, setAssignments] = useState<Record<string, string>>({});
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -454,16 +454,14 @@ export function AdminTeamPage() {
       setStaff(staffResult.items);
       const assignableIds = new Set(
         roleResult.roles
-          .filter((role) => !role.protected)
+          .filter((role) => role.name !== 'Super Admin')
           .map((role) => role.id),
       );
       setAssignments(
         Object.fromEntries(
           staffResult.items.map((person) => [
             person.id,
-            person.roles
-              .map((role) => role.id)
-              .filter((roleId) => assignableIds.has(roleId)),
+            assignableIds.has(person.role.id) ? person.role.id : '',
           ]),
         ),
       );
@@ -507,9 +505,9 @@ export function AdminTeamPage() {
     setError('');
     setMessage('');
     try {
-      await apiRequest(`/admin/staff/${encodeURIComponent(person.id)}/roles`, {
+      await apiRequest(`/admin/staff/${encodeURIComponent(person.id)}/role`, {
         method: 'PUT',
-        body: { roleIds: assignments[person.id] ?? [] },
+        body: { roleId: assignments[person.id] },
       });
       setMessage(`Roles updated for ${person.email}.`);
       await load();
@@ -539,7 +537,7 @@ export function AdminTeamPage() {
   }
 
   const assignableRoles = useMemo(
-    () => roles.filter((role) => !role.protected),
+    () => roles.filter((role) => role.name !== 'Super Admin'),
     [roles],
   );
   return (
@@ -710,7 +708,7 @@ export function AdminTeamPage() {
                 <tr>
                   <th>Account</th>
                   <th>Status</th>
-                  <th>Roles</th>
+                  <th>Role</th>
                   <th>Action</th>
                 </tr>
               </thead>
@@ -726,27 +724,22 @@ export function AdminTeamPage() {
                     <td>
                       <select
                         aria-label={`Roles for ${person.email}`}
-                        multiple
                         onChange={(event) =>
                           setAssignments((current) => ({
                             ...current,
-                            [person.id]: Array.from(
-                              event.currentTarget.selectedOptions,
-                              (option) => option.value,
-                            ),
+                            [person.id]: event.currentTarget.value,
                           }))
                         }
-                        value={assignments[person.id] ?? []}
+                        value={assignments[person.id] ?? ''}
                       >
+                        <option value="" disabled>Select a staff role</option>
                         {assignableRoles.map((role) => (
                           <option key={role.id} value={role.id}>
                             {role.name}
                           </option>
                         ))}
                       </select>
-                      <small className="field-hint">
-                        Use Ctrl/⌘ to select more than one role.
-                      </small>
+                      <small className="field-hint">Current role: {person.role.name}. Super Admin assignment is managed separately.</small>
                     </td>
                     <td>
                       <button
@@ -755,7 +748,7 @@ export function AdminTeamPage() {
                         onClick={() => void saveUserRoles(person)}
                         type="button"
                       >
-                        Save roles
+                        Save role
                       </button>
                     </td>
                   </tr>
