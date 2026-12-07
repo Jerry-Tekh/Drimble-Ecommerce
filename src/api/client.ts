@@ -21,6 +21,7 @@ export class ApiClientError extends Error {
     public readonly status: number,
     public readonly code: string,
     message: string,
+    public readonly requestId?: string,
   ) {
     super(message);
     this.name = 'ApiClientError';
@@ -49,6 +50,7 @@ async function parseResponse<T>(response: Response): Promise<T> {
       response.status,
       apiError?.error?.code ?? 'REQUEST_FAILED',
       apiError?.error?.message ?? 'The request could not be completed.',
+      apiError?.error?.requestId,
     );
   }
   return result as T;
@@ -129,9 +131,7 @@ async function requestWithCsrfRecovery<T>(
     const retryHeaders = new Headers(init.headers);
     retryHeaders.set('authorization', `Bearer ${accessTokenValue}`);
     retryHeaders.set('x-csrf-token', csrfTokenValue);
-    return parseResponse<T>(
-      await send({ ...init, headers: retryHeaders }),
-    );
+    return parseResponse<T>(await send({ ...init, headers: retryHeaders }));
   }
 }
 
@@ -164,10 +164,7 @@ export async function apiRequest<T>(
   return result;
 }
 
-export async function apiUpload<T>(
-  path: string,
-  body: FormData,
-): Promise<T> {
+export async function apiUpload<T>(path: string, body: FormData): Promise<T> {
   await ensureCsrfToken(path, 'POST');
   const result = await requestWithCsrfRecovery<T>(path, {
     method: 'POST',
