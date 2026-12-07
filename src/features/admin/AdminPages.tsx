@@ -24,34 +24,36 @@ interface SignedInUser {
 }
 
 type AdminNavigationLink =
-  | { label: string; to: string; any: string[]; all?: never }
-  | { label: string; to: string; all: string[]; any?: never };
+  | { label: string; to: string; group: string; any: string[]; all?: never }
+  | { label: string; to: string; group: string; all: string[]; any?: never };
 
 const adminLinks: AdminNavigationLink[] = [
-  { label: 'Overview', to: '/admin', any: ['analytics.read'] },
-  { label: 'Products & media', to: '/admin/products', any: ['products.read'] },
-  { label: 'Orders', to: '/admin/orders', any: ['orders.read'] },
-  { label: 'Shipping', to: '/admin/shipping', any: ['settings.manage'] },
-  { label: 'Promotions', to: '/admin/promotions', any: ['promotions.manage'] },
-  { label: 'Inventory', to: '/admin/inventory', any: ['inventory.read'] },
-  { label: 'Payments', to: '/admin/payments', any: ['payments.read'] },
-  { label: 'Refunds', to: '/admin/refunds', any: ['payments.read'] },
-  { label: 'Customers', to: '/admin/customers', any: ['customers.read'] },
-  { label: 'Review moderation', to: '/admin/reviews', any: ['content.manage'] },
-  { label: 'Content pages', to: '/admin/content', any: ['content.manage'] },
+  { label: 'Overview', to: '/admin', group: 'Workspace', any: ['analytics.read'] },
+  { label: 'Products & media', to: '/admin/products', group: 'Catalog', any: ['products.read'] },
+  { label: 'Inventory', to: '/admin/inventory', group: 'Catalog', any: ['inventory.read'] },
+  { label: 'Orders', to: '/admin/orders', group: 'Sales & fulfillment', any: ['orders.read'] },
+  { label: 'Shipping', to: '/admin/shipping', group: 'Sales & fulfillment', any: ['settings.manage'] },
+  { label: 'Promotions', to: '/admin/promotions', group: 'Sales & fulfillment', any: ['promotions.manage'] },
+  { label: 'Payments', to: '/admin/payments', group: 'Sales & fulfillment', any: ['payments.read'] },
+  { label: 'Refunds', to: '/admin/refunds', group: 'Sales & fulfillment', any: ['payments.read'] },
+  { label: 'Customers', to: '/admin/customers', group: 'Customers', any: ['customers.read'] },
+  { label: 'Review moderation', to: '/admin/reviews', group: 'Customers', any: ['content.manage'] },
   {
     label: 'Homepage content',
     to: '/admin/homepage-content',
+    group: 'Storefront',
     any: ['content.manage'],
   },
-  { label: 'Newsletter', to: '/admin/newsletter', any: ['content.manage'] },
-  { label: 'Store settings', to: '/admin/settings', any: ['settings.manage'] },
+  { label: 'Content pages', to: '/admin/content', group: 'Storefront', any: ['content.manage'] },
+  { label: 'Newsletter', to: '/admin/newsletter', group: 'Storefront', any: ['content.manage'] },
+  { label: 'Store settings', to: '/admin/settings', group: 'Administration', any: ['settings.manage'] },
   {
     label: 'Staff & roles',
     to: '/admin/team',
+    group: 'Administration',
     all: ['staff.manage', 'roles.manage'],
   },
-  { label: 'Audit history', to: '/admin/audit', any: ['analytics.read'] },
+  { label: 'Audit history', to: '/admin/audit', group: 'Administration', any: ['analytics.read'] },
 ];
 
 function feedback(error: unknown) {

@@ -1,9 +1,10 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 
 export interface DashboardNavigationItem {
   label: string;
   to: string;
+  group?: string;
   any?: string[];
   all?: string[];
 }
@@ -176,19 +177,26 @@ export function DashboardShell({
               {collapsed ? 'Expand' : 'Collapse'}
             </span>
           </button>
-          {visibleLinks.map(({ label, to }) => (
-            <NavLink
-              end={to === '/admin' || to === '/account'}
-              key={to}
-              title={label}
-              to={to}
-              onClick={() => setMobileOpen(false)}
-            >
-              <span className="dashboard-nav__icon" aria-hidden="true">
-                {label.slice(0, 2).toUpperCase()}
-              </span>
-              <span className="dashboard-nav__label">{label}</span>
-            </NavLink>
+          {visibleLinks.map(({ label, to, group }, index) => (
+            <Fragment key={to}>
+              {area === 'admin' && group &&
+                visibleLinks[index - 1]?.group !== group && (
+                  <span className="dashboard-nav-caption">
+                    {group}
+                  </span>
+                )}
+              <NavLink
+                end={to === '/admin' || to === '/account'}
+                title={label}
+                to={to}
+                onClick={() => setMobileOpen(false)}
+              >
+                <span className="dashboard-nav__icon" aria-hidden="true">
+                  {label.slice(0, 2).toUpperCase()}
+                </span>
+                <span className="dashboard-nav__label">{label}</span>
+              </NavLink>
+            </Fragment>
           ))}
           {area === 'admin' ? (
             <Link
