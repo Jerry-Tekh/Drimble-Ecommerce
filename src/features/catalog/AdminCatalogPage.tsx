@@ -105,9 +105,10 @@ function slugify(value: string) {
     .slice(0, 200);
 }
 
-async function uploadImage(file: File) {
+async function uploadImage(file: File, purpose: 'product' | 'category') {
   const formData = new FormData();
   formData.append('file', file);
+  formData.append('purpose', purpose);
   const result = await apiUpload<{ asset: { id: string } }>(
     '/admin/media/uploads',
     formData,
@@ -185,7 +186,7 @@ export function AdminCatalogPage() {
         sortOrder: number;
       }> = [];
       if (imageFile instanceof File && imageFile.size > 0) {
-        const asset = await uploadImage(imageFile);
+        const asset = await uploadImage(imageFile, 'product');
         uploadedAssetId = asset.id;
         images.push({
           mediaAssetId: asset.id,
@@ -286,7 +287,7 @@ export function AdminCatalogPage() {
     try {
       let imageAssetId: string | undefined;
       if (imageFile instanceof File && imageFile.size > 0) {
-        const asset = await uploadImage(imageFile);
+        const asset = await uploadImage(imageFile, 'category');
         uploadedAssetId = asset.id;
         imageAssetId = asset.id;
       }

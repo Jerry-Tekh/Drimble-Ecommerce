@@ -266,13 +266,18 @@ export function AdminHomepageContentPage() {
     setError('');
     setSuccess('Uploading image to Cloudinary…');
     try {
+      const purpose =
+        activeKey === 'hero'
+          ? 'hero'
+          : activeKey.startsWith('campaign-')
+            ? 'campaign'
+            : 'homepage';
+      const formData = new FormData();
+      formData.append('file', file);
+      formData.append('purpose', purpose);
       const result = await apiUpload<{ asset: { id: string } }>(
         '/admin/media/uploads',
-        (() => {
-          const formData = new FormData();
-          formData.append('file', file);
-          return formData;
-        })(),
+        formData,
       );
       setSelectedImageId(result.asset.id);
       await load();
