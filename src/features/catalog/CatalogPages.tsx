@@ -222,7 +222,6 @@ export function CategorySection() {
           )}
           <span className="category-card__label">
             <span>{category.name}</span>
-            <span aria-hidden="true">→</span>
           </span>
         </Link>
       ))}

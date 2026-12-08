@@ -5340,6 +5340,126 @@ textarea:focus {
   }
 }
 
+.catalog-page__heading {
+  border-color: #f0dfcc;
+  background:
+    radial-gradient(ellipse at 94% 0%, rgb(232 117 0 / 14%), transparent 40%),
+    linear-gradient(115deg, #fff0df, #fffaf5 76%);
+  color: var(--color-ink);
+}
+
+.catalog-page__heading h1 {
+  color: var(--color-ink);
+}
+
+.catalog-page__heading .eyebrow {
+  color: #d66b00;
+}
+
+.catalog-page__query {
+  color: #626262;
+}
+
+/* Shared typography scale and readable mobile section controls. */
+:root {
+  --type-xs: 0.75rem;
+  --type-sm: 0.875rem;
+  --type-base: 1rem;
+  --type-lg: 1.125rem;
+  --type-xl: 1.375rem;
+  --type-2xl: clamp(1.75rem, 3vw, 2.375rem);
+  --type-display: clamp(2.25rem, 5vw, 4.375rem);
+  --type-leading: 1.6;
+  --type-tight: 1.12;
+}
+
+body {
+  font-family: var(--font-family);
+  font-size: var(--type-base);
+  line-height: var(--type-leading);
+  letter-spacing: 0;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: var(--type-tight);
+  text-wrap: pretty;
+}
+
+p,
+li,
+label {
+  text-wrap: pretty;
+}
+
+.eyebrow {
+  font-size: var(--type-xs);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.4;
+}
+
+.button,
+.text-link,
+.primary-nav,
+input:not([type='checkbox']):not([type='radio']),
+select,
+textarea {
+  font-family: var(--font-family);
+}
+
+.home-page .section-heading .text-link {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  word-break: keep-all;
+}
+
+.category-card__label {
+  gap: 10px;
+}
+
+.category-card__label > span:first-child {
+  min-width: 0;
+}
+
+@media (max-width: 600px) {
+  .home-page .section-heading {
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .home-page .section-heading > div {
+    min-width: 0;
+  }
+
+  .home-page .section-heading h2 {
+    font-size: clamp(1.5rem, 6.5vw, 2rem);
+    line-height: 1.12;
+  }
+
+  .home-page .section-heading .text-link {
+    min-width: max-content;
+    min-height: 42px;
+    padding-right: 13px;
+    padding-left: 13px;
+    font-size: var(--type-sm);
+  }
+
+  .home-page .category-card__label {
+    justify-content: flex-start;
+    min-height: 60px;
+    font-size: var(--type-sm);
+    line-height: 1.3;
+  }
+}
+
 /* Shared dashboard profile greeting */
 .dashboard-profile {
   display: flex;
