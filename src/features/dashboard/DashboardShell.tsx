@@ -172,7 +172,6 @@ export function DashboardShell({
             aria-expanded={!collapsed}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
-            <span aria-hidden="true">{collapsed ? '→' : '←'}</span>
             <span className="dashboard-sidebar-toggle__label">
               {collapsed ? 'Expand' : 'Collapse'}
             </span>

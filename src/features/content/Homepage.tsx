@@ -97,7 +97,6 @@ export function Homepage({ sections = [] }: { sections?: HomepageSection[] }) {
             href={hero?.ctaHref || '/shop'}
           >
             {hero?.ctaLabel || 'Shop all products'}{' '}
-            <span aria-hidden="true">→</span>
           </ContentAction>
           {hero?.secondaryCtaLabel && hero.secondaryCtaHref && (
             <ContentAction
@@ -217,7 +216,7 @@ export function Homepage({ sections = [] }: { sections?: HomepageSection[] }) {
                     className="button button--primary"
                     href={campaign.ctaHref}
                   >
-                    {campaign.ctaLabel} <span aria-hidden="true">→</span>
+                    {campaign.ctaLabel}
                   </ContentAction>
                 )}
               </div>
