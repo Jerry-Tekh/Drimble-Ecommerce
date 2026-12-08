@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { ApiClientError, apiRequest, apiUpload } from '../../api/client';
+import { LoadingSpinner } from '../../components/LoadingSpinner';
 
 interface AdminCategory {
   id: string;
@@ -730,11 +731,7 @@ export function AdminCatalogPage() {
             Refresh
           </button>
         </div>
-        {loading && (
-          <p className="catalog-state" role="status">
-            Loading catalog…
-          </p>
-        )}
+        {loading && <LoadingSpinner label="Loading catalog" size="compact" />}
         {!loading && isError && !products && (
           <div className="catalog-state catalog-state--error">
             {feedback}

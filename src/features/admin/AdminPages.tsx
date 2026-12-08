@@ -13,6 +13,7 @@ import {
   useNavigate,
 } from 'react-router-dom';
 import { ApiClientError, apiRequest } from '../../api/client';
+import { LoadingSpinner } from '../../components/LoadingSpinner';
 import { canAccessAdmin, DashboardShell } from '../dashboard/DashboardShell';
 
 interface SignedInUser {
@@ -96,9 +97,7 @@ export function AdminLayout() {
 
   if (loading)
     return (
-      <main className="dashboard-message" role="status">
-        Checking staff access…
-      </main>
+      <LoadingSpinner label="Checking staff access" size="page" />
     );
   if (!user)
     return (
@@ -206,7 +205,7 @@ export function AdminDashboardPage() {
   if (loading)
     return (
       <section className="admin-page">
-        <p role="status">Loading live store metrics…</p>
+        <LoadingSpinner label="Loading live store metrics" />
       </section>
     );
   if (error || !data)

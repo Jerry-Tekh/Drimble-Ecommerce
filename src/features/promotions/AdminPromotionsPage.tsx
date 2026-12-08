@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ApiClientError, apiRequest } from '../../api/client';
+import { LoadingSpinner } from '../../components/LoadingSpinner';
 
 interface Promotion {
   id: string;
@@ -164,7 +165,7 @@ export function AdminPromotionsPage() {
       </section>
       <section className="admin-shipping-zones" aria-label="Existing promotions">
         <h2>Existing promotions</h2>
-        {loading && <p role="status">Loading promotions…</p>}
+        {loading && <LoadingSpinner label="Loading promotions" size="compact" />}
         {!loading && items.length === 0 && <p>No promotions have been created.</p>}
         {items.map((item) => <article className="admin-promotion-card" key={item.id}>
           <div className="admin-shipping-zone__heading"><div><h3>{item.code}</h3><p>{item.type === 'PERCENTAGE' ? `${((item.valueBasisPoints ?? 0) / 100).toFixed(2)}% off` : `${formatKobo(item.valueKobo)} off`} · {item.usedCount}{item.usageLimit === null ? '' : ` / ${item.usageLimit}`} uses</p></div>

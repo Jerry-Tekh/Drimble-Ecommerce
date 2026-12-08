@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ApiClientError, apiRequest } from '../../api/client';
+import { LoadingSpinner } from '../../components/LoadingSpinner';
 
 interface OrderSummary {
   orderNumber: string;
@@ -113,7 +114,7 @@ export function OrdersPage() {
     <main className="orders-page">
       <p className="eyebrow">Your account</p>
       <h1>Order history</h1>
-      {loading && <p role="status">Loading your orders…</p>}
+      {loading && <LoadingSpinner label="Loading your orders" size="compact" />}
       {error && (
         <p className="auth-feedback auth-feedback--error" role="alert">
           {error}
@@ -211,9 +212,7 @@ export function OrderDetailsPage() {
 
   if (loading) {
     return (
-      <main className="orders-page" role="status">
-        Loading order details…
-      </main>
+      <LoadingSpinner label="Loading order details" size="page" />
     );
   }
   if (!order) {

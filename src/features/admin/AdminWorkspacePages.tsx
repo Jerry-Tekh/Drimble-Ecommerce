@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { ApiClientError, apiRequest } from '../../api/client';
+import { LoadingSpinner } from '../../components/LoadingSpinner';
 
 function message(error: unknown) {
   if (!(error instanceof ApiClientError)) {
@@ -777,7 +778,7 @@ export function AdminSettingsPage() {
         </p>
       )}
       {loading ? (
-        <p role="status">Loading settings…</p>
+        <LoadingSpinner label="Loading settings" size="compact" />
       ) : (
         <form
           className="dashboard-panel dashboard-form settings-form"
@@ -953,7 +954,7 @@ export function AdminNewsletterPage() {
             ))}
           </tbody>
         </table>
-        {loading && <p role="status">Loading subscribers…</p>}
+        {loading && <LoadingSpinner label="Loading subscribers" size="compact" />}
         {!loading && items.length === 0 && !error && (
           <p className="dashboard-empty">
             No newsletter signups have been recorded yet.

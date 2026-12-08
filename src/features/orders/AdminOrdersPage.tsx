@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ApiClientError, apiRequest } from '../../api/client';
+import { LoadingSpinner } from '../../components/LoadingSpinner';
 
 interface AdminOrder {
   id: string;
@@ -165,7 +166,7 @@ export function AdminOrdersPage() {
           {error}
         </p>
       )}
-      {loading && <p role="status">Loading orders…</p>}
+      {loading && <LoadingSpinner label="Loading orders" size="compact" />}
       {!loading && !error && orders.length === 0 && (
         <p className="catalog-state">No orders match this filter.</p>
       )}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { Link, Outlet, useNavigate } from 'react-router-dom';
 import { ApiClientError, apiRequest } from '../../api/client';
+import { LoadingSpinner } from '../../components/LoadingSpinner';
 import { DashboardShell } from '../dashboard/DashboardShell';
 
 interface CustomerUser {
@@ -77,9 +78,7 @@ export function CustomerDashboardLayout() {
 
   if (loading)
     return (
-      <main className="dashboard-message" role="status">
-        Loading your account…
-      </main>
+      <LoadingSpinner label="Loading your account" size="page" />
     );
   if (!user)
     return (
@@ -353,7 +352,7 @@ export function CustomerAddressesPage() {
           </p>
         )}
       </div>
-      {loading && <p role="status">Loading addresses…</p>}
+      {loading && <LoadingSpinner label="Loading addresses" size="compact" />}
       {formOpen || addresses.length === 0 ? (
         <section className="dashboard-panel address-form-panel">
           <p className="eyebrow">
@@ -448,7 +447,7 @@ export function CustomerWishlistPage() {
           {error}
         </p>
       )}
-      {loading && <p role="status">Loading your wishlist…</p>}
+      {loading && <LoadingSpinner label="Loading your wishlist" size="compact" />}
       {!loading && !items.length && (
         <div className="dashboard-empty">
           <h3>Your wishlist is waiting.</h3>

@@ -7,6 +7,7 @@ import {
 } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ApiClientError, apiRequest } from '../../api/client';
+import { LoadingSpinner } from '../../components/LoadingSpinner';
 import type { CustomerCart } from '../../api/contracts';
 import {
   clearCheckoutSubmissionKeys,
@@ -208,9 +209,7 @@ export function CheckoutPage() {
 
   if (loading) {
     return (
-      <main className="catalog-state" role="status">
-        Loading checkout…
-      </main>
+      <LoadingSpinner label="Loading checkout" size="page" />
     );
   }
   if (!cart) {

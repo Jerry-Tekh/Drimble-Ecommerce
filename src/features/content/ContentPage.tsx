@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ApiClientError, apiRequest } from '../../api/client';
+import { LoadingSpinner } from '../../components/LoadingSpinner';
 
 interface PublishedPage {
   slug: string;
@@ -68,9 +69,7 @@ export function ContentPage() {
   }, [slug]);
   if (loading)
     return (
-      <main className="content-page" role="status">
-        Loading page…
-      </main>
+      <LoadingSpinner label="Loading page" size="page" />
     );
   if (!page)
     return (

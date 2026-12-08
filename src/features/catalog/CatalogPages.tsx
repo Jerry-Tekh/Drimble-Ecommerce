@@ -13,6 +13,7 @@ import type {
   CustomerCart,
 } from '../../api/contracts.ts';
 import { ApiClientError, apiRequest } from '../../api/client';
+import { LoadingSpinner } from '../../components/LoadingSpinner';
 
 export type Resource<T> =
   | { status: 'loading' }
@@ -156,9 +157,7 @@ export function CatalogState({
 }) {
   if (resource.status === 'loading') {
     return (
-      <p className="catalog-state" role="status">
-        Loading products…
-      </p>
+      <LoadingSpinner label="Loading products" />
     );
   }
   if (resource.status === 'error') {
@@ -184,9 +183,7 @@ export function CategorySection() {
   const resource = useResource<{ items: CatalogCategory[] }>('/categories');
   if (resource.status === 'loading') {
     return (
-      <p className="catalog-state" role="status">
-        Loading collections…
-      </p>
+      <LoadingSpinner label="Loading collections" />
     );
   }
   if (resource.status === 'error') {
@@ -430,9 +427,7 @@ export function ProductPage() {
 
   if (resource.status === 'loading') {
     return (
-      <main className="catalog-state" role="status">
-        Loading product…
-      </main>
+      <LoadingSpinner label="Loading product" size="page" />
     );
   }
   if (resource.status === 'error') {
@@ -738,9 +733,7 @@ export function CartPage() {
 
   if (resource.status === 'loading') {
     return (
-      <main className="catalog-state" role="status">
-        Loading your shopping bag…
-      </main>
+      <LoadingSpinner label="Loading your shopping bag" size="page" />
     );
   }
 

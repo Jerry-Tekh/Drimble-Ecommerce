@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ApiClientError, apiRequest } from '../../api/client';
+import { LoadingSpinner } from '../../components/LoadingSpinner';
 
 interface ShippingMethod {
   id: string;
@@ -242,7 +243,7 @@ export function AdminShippingPage() {
           </button>
         </form>
       </section>
-      {loading && <p role="status">Loading shipping configuration…</p>}
+      {loading && <LoadingSpinner label="Loading shipping configuration" size="compact" />}
       <div className="admin-shipping-zones">
         {zones.map((zone) => (
           <section className="admin-catalog-card" key={`${zone.id}-${refresh}`}>
