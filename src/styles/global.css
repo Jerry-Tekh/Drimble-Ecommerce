@@ -5930,3 +5930,40 @@ textarea:focus {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+.home-trust-section {
+  border-color: #e5d8ce;
+  background: #f2e8df;
+  color: #171615;
+  box-shadow: 0 16px 38px rgb(65 44 31 / 8%);
+}
+
+.home-trust-section__heading .eyebrow {
+  color: var(--color-accent);
+}
+
+.home-trust-section h2 {
+  color: #171615;
+}
+
+.home-trust-section__heading > p:last-child {
+  color: #6e6259;
+}
+
+.home-trust-section li {
+  border-color: rgb(125 94 72 / 13%);
+  background: rgb(255 255 255 / 58%);
+  color: #39332e;
+}
+
+.home-trust-section li > .home-trust-section__icon {
+  border-color: rgb(240 74 31 / 17%);
+  background: #fff5ee;
+  color: var(--color-accent);
+}
+
+.home-trust-section__icon svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
+}

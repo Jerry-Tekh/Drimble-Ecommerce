@@ -133,10 +133,12 @@ export function Homepage({ sections = [] }: { sections?: HomepageSection[] }) {
             {trust.body && <p>{trust.body}</p>}
           </div>
           <ul>
-            {trust.items.map((item, index) => (
+            {trust.items.map((item) => (
               <li key={item}>
-                <span aria-hidden="true">
-                  {String(index + 1).padStart(2, '0')}
+                <span className="home-trust-section__icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" focusable="false">
+                    <path d="m12 3.5 1.9 5.6 5.6 2.9-5.6 1.9-1.9 5.6-1.9-5.6L4.5 12l5.6-2.9L12 3.5Z" />
+                  </svg>
                 </span>
                 {item}
               </li>
