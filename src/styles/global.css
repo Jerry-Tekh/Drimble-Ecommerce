@@ -5656,3 +5656,27 @@ textarea:focus {
 .dashboard-topbar .button--outline:hover {
   background: rgb(255 255 255 / 15%);
 }
+
+.home-page .section-heading .text-link {
+  min-height: 42px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 16px;
+  border: 1px solid #e6ded6;
+  border-radius: 10px;
+  background: white;
+  color: #25211e;
+  box-shadow: 0 4px 12px rgb(17 17 17 / 5%);
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.home-page .section-heading .text-link:hover {
+  border-color: #f4b39e;
+  background: #fff5f1;
+  box-shadow: 0 8px 18px rgb(17 17 17 / 8%);
+  transform: translateY(-1px);
+}

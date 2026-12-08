@@ -160,7 +160,7 @@ export function Homepage({ sections = [] }: { sections?: HomepageSection[] }) {
             {categories?.body && <p>{categories.body}</p>}
           </div>
           <Link className="text-link" to="/shop">
-            View all <span aria-hidden="true">→</span>
+            View all
           </Link>
         </div>
         <CategorySection />
@@ -183,7 +183,7 @@ export function Homepage({ sections = [] }: { sections?: HomepageSection[] }) {
             {featuredContent?.body && <p>{featuredContent.body}</p>}
           </div>
           <Link className="text-link" to="/shop?featuredOnly=true">
-            View all <span aria-hidden="true">→</span>
+            View all
           </Link>
         </div>
         <CatalogState
@@ -249,7 +249,7 @@ export function Homepage({ sections = [] }: { sections?: HomepageSection[] }) {
             {bestSellerContent?.body && <p>{bestSellerContent.body}</p>}
           </div>
           <Link className="text-link" to="/shop?sort=best_selling">
-            View all <span aria-hidden="true">→</span>
+            View all
           </Link>
         </div>
         <CatalogState
@@ -273,7 +273,7 @@ export function Homepage({ sections = [] }: { sections?: HomepageSection[] }) {
             {arrivals?.body && <p>{arrivals.body}</p>}
           </div>
           <Link className="text-link" to="/shop?sort=newest">
-            View all <span aria-hidden="true">→</span>
+            View all
           </Link>
         </div>
         <CatalogState
