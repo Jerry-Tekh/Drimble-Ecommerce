@@ -133,9 +133,11 @@ export function Homepage({ sections = [] }: { sections?: HomepageSection[] }) {
             {trust.body && <p>{trust.body}</p>}
           </div>
           <ul>
-            {trust.items.map((item) => (
+            {trust.items.map((item, index) => (
               <li key={item}>
-                <span aria-hidden="true">✓</span>
+                <span aria-hidden="true">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
                 {item}
               </li>
             ))}
