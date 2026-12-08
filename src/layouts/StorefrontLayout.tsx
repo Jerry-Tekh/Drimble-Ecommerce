@@ -130,37 +130,66 @@ export function StorefrontLayout() {
       )}
       <Outlet />
       <footer className="site-footer">
-        <div className="site-footer__main">
+        <div className="site-footer__feature">
           <div>
+            <p className="eyebrow">Thoughtful finds for everyday life</p>
+            <h2>Make room for something good.</h2>
+            <p>Explore men’s style, home pieces, and everyday technology.</p>
+          </div>
+          <Link className="button button--light" to="/shop">
+            Explore the shop
+          </Link>
+        </div>
+        <div className="site-footer__main">
+          <div className="site-footer__brand">
             <Link className="wordmark wordmark--footer" to="/">
               {storeName}
             </Link>
-            <p>Thoughtful finds for everyday life.</p>
+            <p>
+              A considered collection of useful, well-chosen finds for your
+              everyday life.
+            </p>
+            <span className="site-footer__market">
+              Shopping in {storeSettings?.currency ?? 'NGN'}
+            </span>
           </div>
-          <div className="site-footer__links">
-            <Link to="/shop">Shop all</Link>
-            <Link to="/account">My account</Link>
+          <nav className="site-footer__column" aria-label="Shop">
+            <strong>Shop</strong>
+            <Link to="/shop">All products</Link>
+            <Link to="/shop?sort=best_selling">Best sellers</Link>
+            <Link to="/shop?sort=newest">New arrivals</Link>
             <Link to="/cart">Shopping bag</Link>
-          </div>
-          <div className="site-footer__links" aria-label="Store information">
-            <strong>Information</strong>
-            {pages.map((page) => (
+          </nav>
+          <nav className="site-footer__column" aria-label="Your account">
+            <strong>Your account</strong>
+            <Link to="/account">My account</Link>
+            <Link to="/account/orders">Orders and tracking</Link>
+            <Link to="/account/addresses">Saved addresses</Link>
+            <Link to="/account/wishlist">Wishlist</Link>
+          </nav>
+          <nav className="site-footer__column" aria-label="Help and information">
+            <strong>Help &amp; information</strong>
+            {pages.length ? pages.map((page) => (
               <Link
                 key={page.slug}
                 to={`/pages/${encodeURIComponent(page.slug)}`}
               >
                 {page.title}
               </Link>
-            ))}
+            )) : (
+              <span className="site-footer__empty">
+                Store information is coming soon.
+              </span>
+            )}
             {storeSettings?.supportEmail && (
               <a href={`mailto:${storeSettings.supportEmail}`}>
                 Contact support
               </a>
             )}
-          </div>
+          </nav>
         </div>
         <div className="site-footer__bottom">
-          <span>© {new Date().getFullYear()} NovaTrend</span>
+          <span>© {new Date().getFullYear()} {storeName}. All rights reserved.</span>
           <span>{storeSettings?.currency ?? 'NGN'} · Single-vendor store</span>
         </div>
       </footer>
