@@ -454,10 +454,12 @@ export function ProductPage() {
     setCartBusy(true);
     setCartFeedback('');
     try {
-      await apiRequest<{ cart: CustomerCart }>('/cart/items', {
+      const result = await apiRequest<{ cart: CustomerCart }>('/cart/items', {
         method: 'POST',
         body: { variantId: selectedVariant.id, quantity: 1 },
       });
+      window.dispatchEvent(new CustomEvent('cart:updated', { detail: result.cart }));
+      window.dispatchEvent(new Event('cart:added'));
       setCartFeedback('Added to your shopping bag.');
     } catch (error) {
       setCartFeedback(
@@ -648,10 +650,11 @@ export function CartPage() {
     setBusyVariant(variantId);
     setFeedback('');
     try {
-      await apiRequest<{ cart: CustomerCart }>(
+      const result = await apiRequest<{ cart: CustomerCart }>(
         `/cart/items/${encodeURIComponent(variantId)}`,
         { method: 'PATCH', body: { quantity } },
       );
+      window.dispatchEvent(new CustomEvent('cart:updated', { detail: result.cart }));
       invalidateQuote();
       setRefresh((value) => value + 1);
     } catch (error) {
@@ -672,6 +675,8 @@ export function CartPage() {
       await apiRequest<void>(`/cart/items/${encodeURIComponent(variantId)}`, {
         method: 'DELETE',
       });
+      const result = await apiRequest<{ cart: CustomerCart }>('/cart');
+      window.dispatchEvent(new CustomEvent('cart:updated', { detail: result.cart }));
       invalidateQuote();
       setRefresh((value) => value + 1);
     } catch (error) {

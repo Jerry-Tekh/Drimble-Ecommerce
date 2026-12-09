@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { apiRequest } from '../api/client';
+import type { CustomerCart } from '../api/contracts';
 
 interface PublicPageLink {
   slug: string;
@@ -22,6 +23,37 @@ export function StorefrontLayout() {
   const [storeSettings, setStoreSettings] = useState<StorefrontSettings | null>(
     null,
   );
+  const [cartCount, setCartCount] = useState(0);
+  const [cartNotice, setCartNotice] = useState('');
+
+  function updateCartCount(cart: CustomerCart) {
+    setCartCount(cart.items.reduce((total, item) => total + item.quantity, 0));
+  }
+
+  useEffect(() => {
+    let active = true;
+    apiRequest<{ cart: CustomerCart }>('/cart')
+      .then(({ cart }) => {
+        if (active) updateCartCount(cart);
+      })
+      .catch(() => undefined);
+
+    function onCartUpdated(event: Event) {
+      const cart = (event as CustomEvent<CustomerCart>).detail;
+      if (cart) updateCartCount(cart);
+    }
+    function onCartAdded() {
+      setCartNotice('Item added to your bag.');
+      window.setTimeout(() => setCartNotice(''), 3500);
+    }
+    window.addEventListener('cart:updated', onCartUpdated);
+    window.addEventListener('cart:added', onCartAdded);
+    return () => {
+      active = false;
+      window.removeEventListener('cart:updated', onCartUpdated);
+      window.removeEventListener('cart:added', onCartAdded);
+    };
+  }, [location.pathname]);
 
   useEffect(() => {
     let active = true;
@@ -111,11 +143,13 @@ export function StorefrontLayout() {
           <Link aria-label="Your account" className="icon-button" to="/account">
             <AccountIcon />
           </Link>
-          <Link aria-label="Shopping bag" className="icon-button" to="/cart">
+          <Link aria-label={`Shopping bag${cartCount ? `, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}` : ''}`} className="icon-button bag-link" to="/cart">
             <BagIcon />
+            {cartCount > 0 && <span className="bag-count" aria-hidden="true">{cartCount > 99 ? '99+' : cartCount}</span>}
           </Link>
         </div>
       </header>
+      {cartNotice && <div className="cart-toast" role="status" aria-live="polite">{cartNotice} <Link to="/cart">View bag</Link></div>}
       {searchOpen && (
         <form className="site-search" id="store-search-panel" onSubmit={submitSearch} role="search">
           <label className="visually-hidden" htmlFor="store-search">
