@@ -198,7 +198,7 @@ export function CategorySection() {
   }
 
   return (
-    <div className="category-grid">
+    <div className="category-grid" role="region" aria-label="Shop by category">
       {resource.data.items.map((category, index) => (
         <Link
           className={`category-card category-card--${(index % 4) + 1}`}
@@ -567,6 +567,7 @@ export function ProductPage() {
           <button
             className="button button--primary"
             disabled={!selectedVariant.inStock || cartBusy}
+            aria-busy={cartBusy}
             onClick={() => void addSelectedVariantToCart()}
             type="button"
           >
@@ -575,6 +576,7 @@ export function ProductPage() {
           <button
             className="button button--outline product-wishlist-button"
             disabled={wishlistBusy}
+            aria-busy={wishlistBusy}
             onClick={() => void saveSelectedVariant()}
             type="button"
           >
@@ -850,7 +852,7 @@ export function CartPage() {
                         Quantity for {item.productName}
                       </span>
                       <select
-                        disabled={busyVariant === item.variantId}
+                        disabled={busyVariant === item.variantId} aria-busy={busyVariant === item.variantId}
                         onChange={(event) =>
                           void updateQuantity(
                             item.variantId,
@@ -880,7 +882,7 @@ export function CartPage() {
                     </label>
                     <button
                       className="cart-item__remove"
-                      disabled={busyVariant === item.variantId}
+                      disabled={busyVariant === item.variantId} aria-busy={busyVariant === item.variantId}
                       onClick={() => void removeItem(item.variantId)}
                       type="button"
                     >
@@ -1007,6 +1009,7 @@ export function CartPage() {
               <button
                 className="button button--outline"
                 disabled={quoteBusy}
+                aria-busy={quoteBusy}
                 type="submit"
               >
                 {quoteBusy

@@ -120,6 +120,7 @@ export function AdminInventoryPage() {
   const [error, setError] = useState('');
   const [messageText, setMessageText] = useState('');
   const [busyId, setBusyId] = useState('');
+  const [movementBusyId, setMovementBusyId] = useState('');
   const load = useCallback(
     () =>
       apiRequest<{ items: InventoryRow[] }>(
@@ -159,6 +160,7 @@ export function AdminInventoryPage() {
     }
   }
   async function showMovements(variantId: string) {
+    setMovementBusyId(variantId);
     try {
       const result = await apiRequest<{ items: Movement[] }>(
         `/admin/inventory/${encodeURIComponent(variantId)}/movements`,
@@ -166,6 +168,8 @@ export function AdminInventoryPage() {
       setMovements((current) => ({ ...current, [variantId]: result.items }));
     } catch (reason) {
       setError(message(reason));
+    } finally {
+      setMovementBusyId('');
     }
   }
   return (
@@ -239,7 +243,7 @@ export function AdminInventoryPage() {
               </label>
               <button
                 className="button button--primary"
-                disabled={busyId === item.variantId}
+                disabled={busyId === item.variantId} aria-busy={busyId === item.variantId}
                 type="submit"
               >
                 {busyId === item.variantId ? 'Saving…' : 'Adjust stock'}
@@ -247,10 +251,14 @@ export function AdminInventoryPage() {
             </form>
             <button
               className="text-button"
+              disabled={movementBusyId === item.variantId}
+              aria-busy={movementBusyId === item.variantId}
               onClick={() => void showMovements(item.variantId)}
               type="button"
             >
-              Load movement history
+              {movementBusyId === item.variantId
+                ? 'Loading history…'
+                : 'Load movement history'}
             </button>
             {movements[item.variantId] && (
               <div className="movement-list">
@@ -507,7 +515,7 @@ export function AdminReviewsPage() {
             <div className="address-form-actions">
               <button
                 className="button button--primary"
-                disabled={busyId === item.id}
+                disabled={busyId === item.id} aria-busy={busyId === item.id}
                 onClick={() => void moderate(item.id, 'APPROVED')}
                 type="button"
               >
@@ -515,7 +523,7 @@ export function AdminReviewsPage() {
               </button>
               <button
                 className="button button--outline"
-                disabled={busyId === item.id}
+                disabled={busyId === item.id} aria-busy={busyId === item.id}
                 onClick={() => void moderate(item.id, 'REJECTED')}
                 type="button"
               >
@@ -704,7 +712,7 @@ export function AdminContentPage() {
           </label>
           <button
             className="button button--primary"
-            disabled={busy}
+            disabled={busy} aria-busy={busy}
             type="submit"
           >
             {busy ? 'Saving…' : 'Save page'}
@@ -807,7 +815,7 @@ export function AdminSettingsPage() {
           </p>
           <button
             className="button button--primary"
-            disabled={busy}
+            disabled={busy} aria-busy={busy}
             type="submit"
           >
             {busy ? 'Saving…' : 'Save settings'}
@@ -905,6 +913,8 @@ export function AdminNewsletterPage() {
         <div className="dashboard-page-heading__actions">
           <button
             className="button button--outline"
+            disabled={loading}
+            aria-busy={loading}
             onClick={load}
             type="button"
           >
@@ -913,6 +923,7 @@ export function AdminNewsletterPage() {
           <button
             className="button button--primary"
             disabled={exporting || totalItems === 0}
+            aria-busy={exporting}
             onClick={() => void downloadSubscribers()}
             type="button"
           >

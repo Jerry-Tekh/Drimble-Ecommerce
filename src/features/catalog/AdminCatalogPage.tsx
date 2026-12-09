@@ -590,7 +590,7 @@ export function AdminCatalogPage() {
           </label>
           <button
             className="button button--primary admin-product-form__wide"
-            disabled={busyProduct === 'new'}
+            disabled={busyProduct === 'new'} aria-busy={busyProduct === 'new'}
             type="submit"
           >
             {busyProduct === 'new' ? 'Saving…' : 'Create draft product'}
@@ -629,7 +629,7 @@ export function AdminCatalogPage() {
           </label>
           <button
             className="button button--outline"
-            disabled={busyCategory}
+            disabled={busyCategory} aria-busy={busyCategory}
             type="submit"
           >
             Create draft category
@@ -651,7 +651,7 @@ export function AdminCatalogPage() {
                 </span>
                 <button
                   className="text-button"
-                  disabled={busyCategory}
+                  disabled={busyCategory} aria-busy={busyCategory}
                   onClick={() =>
                     void changeCategoryStatus(
                       category,
@@ -701,7 +701,7 @@ export function AdminCatalogPage() {
                   ) && (
                     <button
                       className="text-button"
-                      disabled={busyMediaAsset === asset.id}
+                      disabled={busyMediaAsset === asset.id} aria-busy={busyMediaAsset === asset.id}
                       onClick={() => void deleteUnusedMediaAsset(asset)}
                       type="button"
                     >
@@ -725,6 +725,7 @@ export function AdminCatalogPage() {
           <button
             className="button button--outline"
             disabled={loading}
+            aria-busy={loading}
             onClick={() => void loadCatalog()}
             type="button"
           >
@@ -814,7 +815,7 @@ export function AdminCatalogPage() {
                       </label>
                       <button
                         className="button button--outline"
-                        disabled={busyProduct === product.id}
+                        disabled={busyProduct === product.id} aria-busy={busyProduct === product.id}
                         type="submit"
                       >
                         Save product details
@@ -871,7 +872,7 @@ export function AdminCatalogPage() {
                         </label>
                         <button
                           className="button button--outline admin-variant-edit__submit"
-                          disabled={busyProduct === product.id}
+                          disabled={busyProduct === product.id} aria-busy={busyProduct === product.id}
                           type="submit"
                         >
                           Save variant
@@ -894,7 +895,7 @@ export function AdminCatalogPage() {
                   {product.status !== 'PUBLISHED' && (
                     <button
                       className="text-button"
-                      disabled={busyProduct === product.id}
+                      disabled={busyProduct === product.id} aria-busy={busyProduct === product.id}
                       onClick={() =>
                         void changeProductStatus(product, 'publish')
                       }
@@ -906,7 +907,7 @@ export function AdminCatalogPage() {
                   {product.status !== 'ARCHIVED' && (
                     <button
                       className="text-button text-button--muted"
-                      disabled={busyProduct === product.id}
+                      disabled={busyProduct === product.id} aria-busy={busyProduct === product.id}
                       onClick={() =>
                         void changeProductStatus(product, 'archive')
                       }

@@ -189,7 +189,7 @@ export function AdminOrdersPage() {
               {order.status === 'CONFIRMED' && (
                 <button
                   className="button button--primary"
-                  disabled={busyOrder === order.orderNumber}
+                  disabled={busyOrder === order.orderNumber} aria-busy={busyOrder === order.orderNumber}
                   onClick={() => void markProcessing(order.orderNumber)}
                   type="button"
                 >
@@ -219,7 +219,7 @@ export function AdminOrdersPage() {
                   </label>
                   <button
                     className="button button--primary"
-                    disabled={busyOrder === order.orderNumber}
+                    disabled={busyOrder === order.orderNumber} aria-busy={busyOrder === order.orderNumber}
                     type="submit"
                   >
                     Record dispatch
@@ -268,7 +268,7 @@ export function AdminOrdersPage() {
                   </label>
                   <button
                     className="button button--outline"
-                    disabled={busyOrder === order.orderNumber}
+                    disabled={busyOrder === order.orderNumber} aria-busy={busyOrder === order.orderNumber}
                     type="submit"
                   >
                     Update shipment

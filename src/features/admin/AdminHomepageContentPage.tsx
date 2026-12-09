@@ -434,7 +434,7 @@ export function AdminHomepageContentPage() {
                 Upload image to Cloudinary
                 <input
                   accept="image/jpeg,image/png,image/webp"
-                  disabled={busy}
+                  disabled={busy} aria-busy={busy}
                   onChange={(event) => {
                     const file = event.currentTarget.files?.[0];
                     if (file) void uploadHomepageImage(file);
@@ -532,6 +532,7 @@ export function AdminHomepageContentPage() {
           <button
             className="button button--primary"
             disabled={busy || (!editing && availableKeys.length === 0)}
+            aria-busy={busy}
             type="submit"
           >
             {busy ? 'Please wait…' : 'Save section'}

@@ -160,6 +160,7 @@ export function OrdersPage() {
           <button
             className="button button--outline"
             disabled={page <= 1 || loading}
+            aria-busy={loading}
             onClick={() => setPage((current) => current - 1)}
             type="button"
           >
@@ -171,6 +172,7 @@ export function OrdersPage() {
           <button
             className="button button--outline"
             disabled={page >= totalPages || loading}
+            aria-busy={loading}
             onClick={() => setPage((current) => current + 1)}
             type="button"
           >

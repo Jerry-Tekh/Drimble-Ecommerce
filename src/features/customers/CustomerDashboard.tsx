@@ -337,7 +337,7 @@ export function CustomerAddressesPage() {
               </button>
               <button
                 className="text-button text-button--danger"
-                disabled={busy}
+                disabled={busy} aria-busy={busy}
                 onClick={() => void removeAddress(address)}
                 type="button"
               >
@@ -389,7 +389,7 @@ export function CustomerAddressesPage() {
             <div className="address-form-actions">
               <button
                 className="button button--primary"
-                disabled={busy}
+                disabled={busy} aria-busy={busy}
                 type="submit"
               >
                 {busy ? 'Saving…' : 'Save address'}
@@ -418,6 +418,7 @@ export function CustomerWishlistPage() {
   const [items, setItems] = useState<WishlistItem[]>([]);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [removingVariant, setRemovingVariant] = useState('');
   const load = useCallback(() => {
     setLoading(true);
     apiRequest<{ items: WishlistItem[] }>('/account/wishlist')
@@ -427,6 +428,7 @@ export function CustomerWishlistPage() {
   }, []);
   useEffect(load, [load]);
   async function remove(variantId: string) {
+    setRemovingVariant(variantId);
     try {
       await apiRequest(`/account/wishlist/${encodeURIComponent(variantId)}`, {
         method: 'DELETE',
@@ -436,6 +438,8 @@ export function CustomerWishlistPage() {
       );
     } catch (reason) {
       setError(errorText(reason));
+    } finally {
+      setRemovingVariant('');
     }
   }
   return (
@@ -490,10 +494,14 @@ export function CustomerWishlistPage() {
               </span>
               <button
                 className="text-button text-button--danger"
+                disabled={removingVariant === item.variantId}
+                aria-busy={removingVariant === item.variantId}
                 onClick={() => void remove(item.variantId)}
                 type="button"
               >
-                Remove from wishlist
+                {removingVariant === item.variantId
+                  ? 'Removing…'
+                  : 'Remove from wishlist'}
               </button>
             </div>
           </article>
@@ -620,7 +628,7 @@ export function CustomerReviewsPage() {
           </label>
           <button
             className="button button--primary"
-            disabled={busy}
+            disabled={busy} aria-busy={busy}
             type="submit"
           >
             {busy ? 'Submitting…' : 'Submit review'}
@@ -746,7 +754,7 @@ export function CustomerSecurityPage() {
             </div>
             <button
               className="text-button text-button--danger"
-              disabled={busy === session.id}
+              disabled={busy === session.id} aria-busy={busy === session.id}
               onClick={() => void revoke(session)}
               type="button"
             >

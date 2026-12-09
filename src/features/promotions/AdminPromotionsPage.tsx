@@ -160,7 +160,7 @@ export function AdminPromotionsPage() {
           <label>Uses per customer<input name="perCustomerLimit" type="number" min="1" max="10000000" step="1" /></label>
           <label>Starts at<input name="startsAt" type="datetime-local" /></label>
           <label>Ends at<input name="endsAt" type="datetime-local" /></label>
-          <button className="button button--primary" disabled={busy} type="submit">{busy ? 'Saving…' : 'Create inactive promotion'}</button>
+          <button className="button button--primary" disabled={busy} aria-busy={busy} type="submit">{busy ? 'Saving…' : 'Create inactive promotion'}</button>
         </form>
       </section>
       <section className="admin-shipping-zones" aria-label="Existing promotions">
@@ -169,7 +169,7 @@ export function AdminPromotionsPage() {
         {!loading && items.length === 0 && <p>No promotions have been created.</p>}
         {items.map((item) => <article className="admin-promotion-card" key={item.id}>
           <div className="admin-shipping-zone__heading"><div><h3>{item.code}</h3><p>{item.type === 'PERCENTAGE' ? `${((item.valueBasisPoints ?? 0) / 100).toFixed(2)}% off` : `${formatKobo(item.valueKobo)} off`} · {item.usedCount}{item.usageLimit === null ? '' : ` / ${item.usageLimit}`} uses</p></div>
-            <button className="button button--secondary" disabled={busy} onClick={() => void togglePromotion(item)} type="button">{item.isActive ? 'Pause' : 'Activate'}</button>
+            <button className="button button--secondary" disabled={busy} aria-busy={busy} onClick={() => void togglePromotion(item)} type="button">{item.isActive ? 'Pause' : 'Activate'}</button>
           </div>
           <p>Minimum: {formatKobo(item.minimumOrderKobo)} · Maximum discount: {formatKobo(item.maximumDiscountKobo)} · Per customer: {item.perCustomerLimit ?? 'unlimited'}</p>
           <p>{item.startsAt ? new Date(item.startsAt).toLocaleString() : 'No start date'} – {item.endsAt ? new Date(item.endsAt).toLocaleString() : 'No end date'} · {item.isActive ? 'Active' : 'Inactive'}</p>

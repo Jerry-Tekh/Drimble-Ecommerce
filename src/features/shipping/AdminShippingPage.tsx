@@ -238,7 +238,7 @@ export function AdminShippingPage() {
             <input name="isActive" type="checkbox" />
             Activate now
           </label>
-          <button className="button button--primary" disabled={busy} type="submit">
+          <button className="button button--primary" disabled={busy} aria-busy={busy} type="submit">
             Create zone
           </button>
         </form>
@@ -259,7 +259,7 @@ export function AdminShippingPage() {
               </div>
               <button
                 className="button button--outline"
-                disabled={busy}
+                disabled={busy} aria-busy={busy}
                 onClick={() => void updateZone(zone, !zone.isActive)}
                 type="button"
               >
@@ -336,7 +336,7 @@ export function AdminShippingPage() {
                     </label>
                     <button
                       className="button button--outline"
-                      disabled={busy}
+                      disabled={busy} aria-busy={busy}
                       type="submit"
                     >
                       Save method
@@ -380,7 +380,7 @@ export function AdminShippingPage() {
                 <input name="isActive" type="checkbox" />
                 Activate now
               </label>
-              <button className="button button--primary" disabled={busy} type="submit">
+              <button className="button button--primary" disabled={busy} aria-busy={busy} type="submit">
                 Add method
               </button>
             </form>

@@ -603,7 +603,7 @@ export function AdminTeamPage() {
                       {role.userCount === 0 && (
                         <button
                           className="text-button text-button--danger"
-                          disabled={busy}
+                          disabled={busy} aria-busy={busy}
                           onClick={() => void deleteRole(role)}
                           type="button"
                         >
@@ -666,6 +666,7 @@ export function AdminTeamPage() {
             <button
               className="button button--primary"
               disabled={busy || !selectedPermissions.length}
+              aria-busy={busy}
               type="submit"
             >
               {editingRole ? 'Save role' : 'Create role'}
@@ -746,6 +747,7 @@ export function AdminTeamPage() {
                       <button
                         className="button button--outline"
                         disabled={busy || person.status !== 'ACTIVE'}
+                        aria-busy={busy}
                         onClick={() => void saveUserRoles(person)}
                         type="button"
                       >

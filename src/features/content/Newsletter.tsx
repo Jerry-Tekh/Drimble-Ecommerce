@@ -84,6 +84,7 @@ export function NewsletterSignup({
         <button
           className="button button--primary"
           disabled={busy}
+          aria-busy={busy}
           type="submit"
         >
           {busy ? 'Sending…' : 'Sign up'}
@@ -158,6 +159,7 @@ function NewsletterTokenPage({ mode }: { mode: 'confirm' | 'unsubscribe' }) {
         <button
           className="button button--primary"
           disabled={busy}
+          aria-busy={busy}
           onClick={() => void submit()}
           type="button"
         >

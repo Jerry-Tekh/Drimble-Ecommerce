@@ -110,6 +110,7 @@ export function LoginPage() {
         <button
           className="button button--primary"
           disabled={busy}
+          aria-busy={busy}
           type="submit"
         >
           {busy ? 'Signing in…' : 'Sign in'}
@@ -178,6 +179,7 @@ export function RegisterPage() {
         <button
           className="button button--primary"
           disabled={busy}
+          aria-busy={busy}
           type="submit"
         >
           {busy ? 'Creating account…' : 'Create account'}
@@ -230,6 +232,7 @@ export function ForgotPasswordPage() {
         <button
           className="button button--primary"
           disabled={busy}
+          aria-busy={busy}
           type="submit"
         >
           {busy ? 'Sending…' : 'Send reset link'}
@@ -286,6 +289,7 @@ export function VerifyEmailPage() {
         <button
           className="button button--primary"
           disabled={busy || !token}
+          aria-busy={busy}
           type="submit"
         >
           {busy ? 'Verifying…' : 'Verify email'}
@@ -350,6 +354,7 @@ export function ResetPasswordPage() {
         <button
           className="button button--primary"
           disabled={busy || !token}
+          aria-busy={busy}
           type="submit"
         >
           {busy ? 'Updating…' : 'Update password'}

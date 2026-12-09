@@ -383,6 +383,7 @@ export function CheckoutPage() {
           <button
             className="button button--outline"
             disabled={busy}
+            aria-busy={busy}
             type="submit"
           >
             {busy ? 'Calculating…' : 'Get delivery options'}
@@ -392,6 +393,7 @@ export function CheckoutPage() {
               Delivery method
               <select
                 disabled={busy}
+              aria-busy={busy}
                 onChange={(event) =>
                   void selectShippingMethod(event.target.value)
                 }
@@ -450,6 +452,7 @@ export function CheckoutPage() {
                 !quote.totalKobo ||
                 Boolean(payment)
               }
+              aria-busy={busy}
               type="submit"
             >
               {busy ? 'Preparing secure payment…' : 'Continue to Paystack'}
