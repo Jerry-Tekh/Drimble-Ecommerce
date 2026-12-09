@@ -6695,3 +6695,117 @@ h2 {
 .review-card h2 {
   text-transform: none;
 }
+
+/* Keep the dashboard menu, brand, and account actions on one mobile row. */
+@media (max-width: 700px) {
+  .dashboard-shell > .dashboard-topbar {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    grid-template-rows: minmax(64px, auto);
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .dashboard-shell > .dashboard-topbar > .dashboard-mobile-menu {
+    display: inline-flex;
+    grid-column: 1;
+    grid-row: 1;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    padding: 0;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .dashboard-shell > .dashboard-topbar > .wordmark {
+    grid-column: 2;
+    grid-row: 1;
+    min-width: 0;
+    gap: 6px;
+    overflow: hidden;
+    font-size: clamp(15px, 4vw, 18px);
+    white-space: nowrap;
+  }
+
+  .dashboard-shell > .dashboard-topbar > .wordmark .wordmark__logo {
+    width: 30px;
+    height: 30px;
+    flex: 0 0 30px;
+  }
+
+  .dashboard-shell > .dashboard-topbar > .wordmark > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dashboard-shell > .dashboard-topbar > .dashboard-topbar__actions {
+    grid-column: 3;
+    grid-row: 1;
+    width: auto;
+    min-width: 0;
+    gap: 7px;
+  }
+
+  .dashboard-shell .dashboard-profile {
+    min-width: 0;
+    gap: 5px;
+  }
+
+  .dashboard-shell .dashboard-profile__icon {
+    width: 30px;
+    height: 30px;
+    flex-basis: 30px;
+  }
+
+  .dashboard-shell .dashboard-profile__welcome {
+    display: none;
+  }
+
+  .dashboard-shell > .dashboard-topbar .dashboard-topbar__actions .button {
+    min-height: 36px;
+    padding: 6px 9px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 380px) {
+  .dashboard-shell > .dashboard-topbar {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+
+  .dashboard-shell > .dashboard-topbar > .dashboard-mobile-menu {
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+  }
+
+  .dashboard-shell > .dashboard-topbar > .wordmark {
+    font-size: 15px;
+  }
+
+  .dashboard-shell .dashboard-profile__icon {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .customer-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .customer-summary-card {
+    gap: 8px;
+    padding: 14px;
+  }
+
+  .customer-summary-card:last-child {
+    grid-column: 1 / -1;
+  }
+}
