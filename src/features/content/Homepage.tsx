@@ -79,47 +79,51 @@ export function Homepage({ sections = [] }: { sections?: HomepageSection[] }) {
   const blocks: Array<{ position: number; key: string; content: ReactNode }> =
     [];
 
-  blocks.push({
-    position: hero?.position ?? 0,
-    key: 'hero',
-    content: (
-      <section
-        className={`home-hero${hero?.imageUrl ? '' : ' home-hero--no-image'}`}
-      >
-        <div className="home-hero__copy">
-          <p className="eyebrow">{hero?.eyebrow || 'NovaTrend'}</p>
-          <h1>{hero?.title || 'Find something you will love.'}</h1>
-          <p className="home-hero__description">
-            {hero?.body || 'Explore products currently available in our store.'}
-          </p>
-          <ContentAction
-            className="button button--primary"
-            href={hero?.ctaHref || '/shop'}
-          >
-            {hero?.ctaLabel || 'Shop all products'}{' '}
-          </ContentAction>
-          {hero?.secondaryCtaLabel && hero.secondaryCtaHref && (
-            <ContentAction
-              className="button button--outline"
-              href={hero.secondaryCtaHref}
-            >
-              {hero.secondaryCtaLabel}
-            </ContentAction>
-          )}
-        </div>
-        {hero?.imageUrl && (
-          <div className="home-hero__visual">
-            <img
-              alt={hero.imageAlt || ''}
-              className="home-hero__image"
-              fetchPriority="high"
-              src={hero.imageUrl}
-            />
+  if (hero) {
+    blocks.push({
+      position: hero.position,
+      key: 'hero',
+      content: (
+        <section
+          className={`home-hero${hero.imageUrl ? '' : ' home-hero--no-image'}`}
+        >
+          <div className="home-hero__copy">
+            {hero.eyebrow && <p className="eyebrow">{hero.eyebrow}</p>}
+            <h1>{hero.title}</h1>
+            {hero.body && (
+              <p className="home-hero__description">{hero.body}</p>
+            )}
+            {hero.ctaLabel && hero.ctaHref && (
+              <ContentAction
+                className="button button--primary"
+                href={hero.ctaHref}
+              >
+                {hero.ctaLabel}
+              </ContentAction>
+            )}
+            {hero.secondaryCtaLabel && hero.secondaryCtaHref && (
+              <ContentAction
+                className="button button--outline"
+                href={hero.secondaryCtaHref}
+              >
+                {hero.secondaryCtaLabel}
+              </ContentAction>
+            )}
           </div>
-        )}
-      </section>
-    ),
-  });
+          {hero.imageUrl && (
+            <div className="home-hero__visual">
+              <img
+                alt={hero.imageAlt || ''}
+                className="home-hero__image"
+                fetchPriority="high"
+                src={hero.imageUrl}
+              />
+            </div>
+          )}
+        </section>
+      ),
+    });
+  }
 
   if (trust?.items?.length) {
     blocks.push({

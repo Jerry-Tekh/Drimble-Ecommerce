@@ -181,18 +181,14 @@ export function StorefrontLayout() {
           </nav>
           <nav className="site-footer__column" aria-label="Help and information">
             <strong>Help &amp; information</strong>
-            {pages.length ? pages.map((page) => (
+            {pages.map((page) => (
               <Link
                 key={page.slug}
                 to={`/pages/${encodeURIComponent(page.slug)}`}
               >
                 {page.title}
               </Link>
-            )) : (
-              <span className="site-footer__empty">
-                Store information is coming soon.
-              </span>
-            )}
+            ))}
             {storeSettings?.supportEmail && (
               <a href={`mailto:${storeSettings.supportEmail}`}>
                 Contact support

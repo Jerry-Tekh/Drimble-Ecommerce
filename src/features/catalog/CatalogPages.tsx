@@ -194,7 +194,7 @@ export function CategorySection() {
     );
   }
   if (resource.data.items.length === 0) {
-    return <p className="catalog-state">New collections are coming soon.</p>;
+    return <p className="catalog-state">No collections have been published yet.</p>;
   }
 
   return (
@@ -302,8 +302,16 @@ export function ShopPage() {
     <main className="catalog-page">
       <div className="catalog-page__heading">
         <div>
-          <p className="eyebrow">The NovaTrend collection</p>
-          <h1>{searchParams.get('q') ? 'Search results' : 'Shop all'}</h1>
+          <p className="eyebrow">Browse the collection</p>
+          <h1>
+            {searchParams.get('q')
+              ? 'Search results'
+              : searchParams.get('sort') === 'best_selling'
+                ? 'Best sellers'
+                : searchParams.get('sort') === 'newest'
+                  ? 'New arrivals'
+                  : 'Products'}
+          </h1>
           {searchParams.get('q') && (
             <p className="catalog-page__query">
               Results for “{searchParams.get('q')}”
