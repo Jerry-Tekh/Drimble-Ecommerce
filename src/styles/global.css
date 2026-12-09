@@ -6682,3 +6682,16 @@ textarea {
   background: #fff;
   object-fit: contain;
 }
+
+/* Keep page and section headings in title case across storefront and dashboards. */
+h1,
+h2 {
+  text-transform: capitalize;
+}
+
+/* Product names keep the casing supplied by the catalog manager. */
+.product-detail__copy h1,
+.inventory-card__title h2,
+.review-card h2 {
+  text-transform: none;
+}
