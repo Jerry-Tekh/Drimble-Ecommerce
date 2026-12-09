@@ -3,7 +3,7 @@ import { useLocation } from 'react-router-dom';
 
 /** Reset scroll when navigation changes to a different page. */
 export function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { key } = useLocation();
 
   useLayoutEffect(() => {
     const previousRestoration = window.history.scrollRestoration;
@@ -14,8 +14,16 @@ export function ScrollToTop() {
   }, []);
 
   useLayoutEffect(() => {
-    window.scrollTo(0, 0);
-  }, [pathname]);
+    const resetScroll = () => {
+      window.scrollTo(0, 0);
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+    };
+
+    resetScroll();
+    const frame = window.requestAnimationFrame(resetScroll);
+    return () => window.cancelAnimationFrame(frame);
+  }, [key]);
 
   return null;
 }

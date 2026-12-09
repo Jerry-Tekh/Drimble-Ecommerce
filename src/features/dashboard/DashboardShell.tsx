@@ -128,7 +128,13 @@ export function DashboardShell({
           </span>
         </button>
         <Link className="wordmark" to="/">
-          Nova<span>Trend</span>
+          <img
+            alt=""
+            aria-hidden="true"
+            className="wordmark__logo"
+            src="/assets/logo/drimbleLogo-mark.png"
+          />
+          <span>NovaTrend</span>
           <small>{area === 'admin' ? ' · Admin' : ' · My account'}</small>
         </Link>
         <div className="dashboard-topbar__actions">
@@ -159,7 +165,12 @@ export function DashboardShell({
             to={area === 'admin' ? '/admin' : '/account'}
             title={area === 'admin' ? 'NovaTrend administration' : 'My account'}
           >
-            <span className="dashboard-brand__mark">N</span>
+            <img
+              alt=""
+              aria-hidden="true"
+              className="dashboard-brand__logo"
+              src="/assets/logo/drimbleLogo-mark.png"
+            />
             <span className="dashboard-nav__label">
               NovaTrend
               <small>{area === 'admin' ? 'STORE ADMIN' : 'MY ACCOUNT'}</small>

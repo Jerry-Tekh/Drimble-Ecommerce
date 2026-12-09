@@ -65,7 +65,13 @@ export function StorefrontLayout() {
       </div>
       <header className="site-header">
         <Link className="wordmark" to="/" aria-label={`${storeName} home`}>
-          {storeName}
+          <img
+            alt=""
+            aria-hidden="true"
+            className="wordmark__logo"
+            src="/assets/logo/drimbleLogo-mark.png"
+          />
+          <span>{storeName}</span>
         </Link>
         <nav className="primary-nav" aria-label="Main navigation">
           <Link aria-current={location.pathname === '/' ? 'page' : undefined} to="/">
@@ -143,7 +149,13 @@ export function StorefrontLayout() {
         <div className="site-footer__main">
           <div className="site-footer__brand">
             <Link className="wordmark wordmark--footer" to="/">
-              {storeName}
+              <img
+                alt=""
+                aria-hidden="true"
+                className="wordmark__logo"
+                src="/assets/logo/drimbleLogo-mark.png"
+              />
+              <span>{storeName}</span>
             </Link>
             <p>
               A considered collection of useful, well-chosen finds for your
