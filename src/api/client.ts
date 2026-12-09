@@ -79,6 +79,8 @@ async function refreshAuthTokens() {
 }
 
 async function ensureCsrfToken(path: string, method: string) {
+  const guestMutationAllowed = path === '/pricing/quote' ||
+    path === '/cart/items' || path.startsWith('/cart/items/');
   if (
     ['GET', 'HEAD', 'OPTIONS'].includes(method.toUpperCase()) ||
     csrfExemptMutationPaths.has(path) ||
@@ -87,8 +89,14 @@ async function ensureCsrfToken(path: string, method: string) {
     return;
   }
 
-  await refreshAuthTokens();
+  try {
+    await refreshAuthTokens();
+  } catch (error) {
+    if (guestMutationAllowed && error instanceof ApiClientError && error.status === 401) return;
+    throw error;
+  }
   if (!csrfTokenValue || !accessTokenValue) {
+    if (guestMutationAllowed) return;
     throw new ApiClientError(
       403,
       'CSRF_TOKEN_UNAVAILABLE',
@@ -156,6 +164,8 @@ export async function apiRequest<T>(
     body: options.body === undefined ? undefined : JSON.stringify(options.body),
   });
   if (path === '/auth/login' || path === '/auth/me') {
+    rememberAuthTokens(result);
+  } else if (path === '/auth/verify-email') {
     rememberAuthTokens(result);
   } else if (path === '/auth/logout') {
     csrfTokenValue = null;

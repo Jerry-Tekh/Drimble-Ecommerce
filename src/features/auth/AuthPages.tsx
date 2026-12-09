@@ -51,6 +51,8 @@ function authErrorMessage(error: unknown) {
 
 export function LoginPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const returnTo = searchParams.get('returnTo') === '/checkout' ? '/checkout' : null;
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<AuthErrorState | null>(null);
 
@@ -69,8 +71,9 @@ export function LoginPage() {
           password: formData.get('password'),
         },
       });
+      await apiRequest('/cart/merge', { method: 'POST' });
       navigate(
-        canAccessAdmin(user.roles, user.permissions) ? '/admin' : '/account',
+        returnTo ?? (canAccessAdmin(user.roles, user.permissions) ? '/admin' : '/account'),
         { replace: true },
       );
     } catch (error) {
@@ -120,6 +123,8 @@ export function LoginPage() {
 }
 
 export function RegisterPage() {
+  const [searchParams] = useSearchParams();
+  const returnTo = searchParams.get('returnTo') === '/checkout' ? '/checkout' : undefined;
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<AuthErrorState | null>(null);
 
@@ -134,6 +139,7 @@ export function RegisterPage() {
         body: {
           email: formData.get('email'),
           password: formData.get('password'),
+          ...(returnTo ? { returnTo } : {}),
         },
       });
       setFeedback({ message: result.message, isError: false });
@@ -148,7 +154,9 @@ export function RegisterPage() {
     <AuthLayout
       eyebrow="Join NovaTrend"
       title="Create your account."
-      description="We’ll send a verification link before your account can sign in."
+      description={returnTo
+        ? 'We’ll email you a verification link, then continue you to checkout.'
+        : 'We’ll send a verification link before your account can sign in.'}
     >
       <form className="auth-form" onSubmit={handleSubmit}>
         <label>
@@ -236,6 +244,8 @@ export function ForgotPasswordPage() {
 
 export function VerifyEmailPage() {
   const [searchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const returnTo = searchParams.get('returnTo') === '/checkout' ? '/checkout' : null;
   const token = searchParams.get('token');
   const [busy, setBusy] = useState(false);
   const [feedback, setFeedback] = useState<AuthErrorState | null>(null);
@@ -256,10 +266,8 @@ export function VerifyEmailPage() {
         method: 'POST',
         body: { token },
       });
-      setFeedback({
-        message: 'Your email is verified. You can now sign in.',
-        isError: false,
-      });
+      await apiRequest('/cart/merge', { method: 'POST' });
+      navigate(returnTo ?? '/account', { replace: true });
     } catch (error) {
       setFeedback({ message: authErrorMessage(error), isError: true });
     } finally {

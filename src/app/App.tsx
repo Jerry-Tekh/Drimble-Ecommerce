@@ -15,7 +15,7 @@ import {
 } from '../features/catalog/CatalogPages';
 import { AdminCatalogPage } from '../features/catalog/AdminCatalogPage';
 import {
-  CheckoutPage,
+  CheckoutAccessPage,
   PaymentCallbackPage,
 } from '../features/checkout/CheckoutPages';
 import { OrderDetailsPage, OrdersPage } from '../features/orders/OrdersPages';
@@ -73,7 +73,7 @@ export function App() {
         <Route path="shop" element={<ShopPage />} />
         <Route path="products/:slug" element={<ProductPage />} />
         <Route path="cart" element={<CartPage />} />
-        <Route path="checkout" element={<CheckoutPage />} />
+        <Route path="checkout" element={<CheckoutAccessPage />} />
         <Route path="payments/callback" element={<PaymentCallbackPage />} />
         <Route path="pages/:slug" element={<ContentPage />} />
         <Route

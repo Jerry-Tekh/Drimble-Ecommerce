@@ -48,6 +48,38 @@ interface PaymentResult {
   authorizationUrl?: string | null;
 }
 
+export function CheckoutAccessPage() {
+  const [state, setState] = useState<'loading' | 'signed_in' | 'guest' | 'error'>('loading');
+  const [message, setMessage] = useState('');
+  useEffect(() => {
+    let active = true;
+    apiRequest('/auth/me').then(async () => {
+      await apiRequest('/cart/merge', { method: 'POST' });
+      if (active) setState('signed_in');
+    }).catch((error: unknown) => {
+      if (!active) return;
+      if (error instanceof ApiClientError && error.status === 401) setState('guest');
+      else { setMessage(userSafeError(error)); setState('error'); }
+    });
+    return () => { active = false; };
+  }, []);
+
+  if (state === 'signed_in') return <CheckoutPage />;
+  if (state === 'loading') return <LoadingSpinner label="Preparing checkout" size="page" />;
+  return (
+    <main className="page-message">
+      <p className="eyebrow">Almost there</p>
+      <h1>{state === 'guest' ? 'Sign in or create an account to checkout.' : 'Checkout is temporarily unavailable.'}</h1>
+      <p className="page-message__description">{state === 'guest' ? 'Your shopping bag is saved. Sign in to continue, or create an account to place your order.' : message}</p>
+      {state === 'guest' && <div className="auth-form__actions">
+        <Link className="button button--primary" to="/login?returnTo=%2Fcheckout">Sign in</Link>
+        <Link className="button button--outline" to="/register?returnTo=%2Fcheckout">Create account</Link>
+      </div>}
+      <Link to="/cart">Return to your bag</Link>
+    </main>
+  );
+}
+
 function formatPrice(priceKobo: string) {
   const amount = BigInt(priceKobo);
   const naira = amount / 100n;
