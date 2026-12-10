@@ -7843,3 +7843,11 @@ textarea {
     grid-auto-columns: minmax(300px, 88%);
   }
 }
+
+.announcement {
+  color: #fff;
+}
+
+.announcement__separator {
+  color: rgb(255 255 255 / 62%);
+}
