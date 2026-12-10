@@ -67,7 +67,15 @@ export function CheckoutAccessPage() {
   if (state === 'signed_in') return <CheckoutPage />;
   if (state === 'loading') return <LoadingSpinner label="Preparing checkout" size="page" />;
   return (
-    <main className="page-message">
+    <main className="page-message checkout-access-page">
+      {state === 'guest' && (
+        <ol className="shopping-steps" aria-label="Checkout progress">
+          <li className="shopping-steps__complete">Shopping bag</li>
+          <li aria-current="step">Account</li>
+          <li>Delivery</li>
+          <li>Payment</li>
+        </ol>
+      )}
       <p className="eyebrow">Almost there</p>
       <h1>{state === 'guest' ? 'Sign in or create an account to checkout.' : 'Checkout is temporarily unavailable.'}</h1>
       <p className="page-message__description">{state === 'guest' ? 'Your shopping bag is saved. Sign in to continue, or create an account to place your order.' : message}</p>
@@ -275,6 +283,12 @@ export function CheckoutPage() {
       <p className="checkout-intro">
         Payment is handled securely by Paystack. We never collect card details.
       </p>
+      <ol className="shopping-steps" aria-label="Checkout progress">
+        <li className="shopping-steps__complete">Shopping bag</li>
+        <li className="shopping-steps__complete">Account</li>
+        <li aria-current="step">Delivery</li>
+        <li>Payment</li>
+      </ol>
       {feedback && (
         <p className="auth-feedback auth-feedback--error" role="alert">
           {feedback}

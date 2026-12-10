@@ -151,9 +151,11 @@ function ProductCard({
 export function CatalogState({
   resource,
   emptyTitle,
+  emptyAction,
 }: {
   resource: Resource<CatalogProductPage>;
   emptyTitle: string;
+  emptyAction?: { label: string; href: string };
 }) {
   if (resource.status === 'loading') {
     return (
@@ -168,7 +170,16 @@ export function CatalogState({
     );
   }
   if (resource.data.items.length === 0) {
-    return <p className="catalog-state">{emptyTitle}</p>;
+    return (
+      <div className="catalog-state">
+        <p>{emptyTitle}</p>
+        {emptyAction && (
+          <Link className="button button--outline" to={emptyAction.href}>
+            {emptyAction.label}
+          </Link>
+        )}
+      </div>
+    );
   }
   return (
     <div className="product-grid">
@@ -231,6 +242,13 @@ export function CategorySection() {
 
 export function ShopPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const sortMode = searchParams.get('sort');
+  const collectionMode =
+    sortMode === 'best_selling'
+      ? 'best-sellers'
+      : sortMode === 'newest'
+        ? 'new-arrivals'
+        : 'all-products';
   const query = searchParams.toString();
   const page = Number(searchParams.get('page') ?? '1');
   const minimumPriceParam = searchParams.get('minPriceKobo');
@@ -299,19 +317,34 @@ export function ShopPage() {
   }
 
   return (
-    <main className="catalog-page">
+    <main className={`catalog-page catalog-page--${collectionMode}`}>
       <div className="catalog-page__heading">
         <div>
-          <p className="eyebrow">Browse the collection</p>
+          <p className="eyebrow">
+            {collectionMode === 'best-sellers'
+              ? 'Customer favourites'
+              : collectionMode === 'new-arrivals'
+                ? 'Just added to the store'
+                : 'Browse the collection'}
+          </p>
           <h1>
             {searchParams.get('q')
               ? 'Search results'
-              : searchParams.get('sort') === 'best_selling'
+              : collectionMode === 'best-sellers'
                 ? 'Best sellers'
-                : searchParams.get('sort') === 'newest'
+                : collectionMode === 'new-arrivals'
                   ? 'New arrivals'
                   : 'Products'}
           </h1>
+          {!searchParams.get('q') && (
+            <p className="catalog-page__intro">
+              {collectionMode === 'best-sellers'
+                ? 'Explore products ranked by completed customer orders.'
+                : collectionMode === 'new-arrivals'
+                  ? 'See the latest products added to the collection.'
+                  : 'Find something useful for your home, work, and everyday life.'}
+            </p>
+          )}
           {searchParams.get('q') && (
             <p className="catalog-page__query">
               Results for “{searchParams.get('q')}”
@@ -322,8 +355,9 @@ export function ShopPage() {
           <span>Sort by</span>
           <select
             onChange={(event) => updateSearchParam('sort', event.target.value)}
-            value={searchParams.get('sort') ?? 'newest'}
+            value={sortMode ?? 'newest'}
           >
+            <option value="best_selling">Best selling</option>
             <option value="newest">Newest</option>
             <option value="price_asc">Price: low to high</option>
             <option value="price_desc">Price: high to low</option>
@@ -388,8 +422,27 @@ export function ShopPage() {
           {filterError}
         </p>
       )}
+      {resource.status === 'success' && (
+        <p className="catalog-page__result-count" aria-live="polite">
+          {resource.data.pagination.totalItems === 1
+            ? '1 product'
+            : `${resource.data.pagination.totalItems} products`}
+        </p>
+      )}
       <CatalogState
-        emptyTitle="No products match this collection yet."
+        emptyTitle={
+          collectionMode === 'best-sellers'
+            ? 'Best sellers will appear here as completed orders build sales rankings. Explore all products in the meantime.'
+            : collectionMode === 'new-arrivals'
+              ? 'There are no new arrivals to show right now. Check back soon or browse all products.'
+              : 'No products match this collection yet.'
+        }
+        emptyAction={
+          collectionMode === 'best-sellers' ||
+          collectionMode === 'new-arrivals'
+            ? { label: 'Browse all products', href: '/shop' }
+            : undefined
+        }
         resource={resource}
       />
       {resource.status === 'success' &&
@@ -506,7 +559,9 @@ export function ProductPage() {
         <span>{product.name}</span>
       </nav>
       <div className="product-detail">
-        <div className="product-detail__gallery">
+        <div
+          className={`product-detail__gallery${product.images.length <= 1 ? ' product-detail__gallery--single' : ''}`}
+        >
           {product.images.length > 0 ? (
             product.images.map((image) => (
               <img
@@ -794,6 +849,12 @@ export function CartPage() {
           Continue shopping <span aria-hidden="true">→</span>
         </Link>
       </div>
+      <ol className="shopping-steps" aria-label="Checkout progress">
+        <li aria-current="step">Shopping bag</li>
+        <li>Account</li>
+        <li>Delivery</li>
+        <li>Payment</li>
+      </ol>
       {feedback && (
         <p className="filter-error" role="alert">
           {feedback}
@@ -1025,7 +1086,7 @@ export function CartPage() {
               </p>
             )}
             <Link className="button button--primary" to="/checkout">
-              Continue to checkout
+              Proceed to checkout
             </Link>
             <span className="cart-summary__note">
               Your cart does not reserve inventory.
