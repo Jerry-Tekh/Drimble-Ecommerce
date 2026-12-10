@@ -209,33 +209,45 @@ export function CategorySection() {
   }
 
   return (
-    <div className="category-grid" role="region" aria-label="Shop by category">
-      {resource.data.items.map((category, index) => (
-        <Link
-          className={`category-card category-card--${(index % 4) + 1}`}
-          key={category.slug}
-          to={`/shop?category=${encodeURIComponent(category.slug)}`}
-        >
-          {category.imageUrl ? (
-            <img
-              alt=""
-              className="category-card__image"
-              loading="lazy"
-              src={category.imageUrl}
-            />
-          ) : (
-            <span
-              aria-hidden="true"
-              className="category-card__image-placeholder"
-            >
-              {category.name.slice(0, 1)}
+    <div className="category-carousel">
+      <div
+        className="category-grid"
+        role="region"
+        aria-label="Shop by category. Scroll horizontally to see more categories."
+        tabIndex={0}
+      >
+        {resource.data.items.map((category, index) => (
+          <Link
+            className={`category-card category-card--${(index % 4) + 1}`}
+            key={category.slug}
+            to={`/shop?category=${encodeURIComponent(category.slug)}`}
+          >
+            {category.imageUrl ? (
+              <img
+                alt=""
+                className="category-card__image"
+                loading="lazy"
+                src={category.imageUrl}
+              />
+            ) : (
+              <span
+                aria-hidden="true"
+                className="category-card__image-placeholder"
+              >
+                {category.name.slice(0, 1)}
+              </span>
+            )}
+            <span className="category-card__label">
+              <span>{category.name}</span>
             </span>
-          )}
-          <span className="category-card__label">
-            <span>{category.name}</span>
-          </span>
-        </Link>
-      ))}
+          </Link>
+        ))}
+      </div>
+      {resource.data.items.length > 1 && (
+        <p className="category-scroll-cue" aria-hidden="true">
+          Swipe to explore <span>← →</span>
+        </p>
+      )}
     </div>
   );
 }
