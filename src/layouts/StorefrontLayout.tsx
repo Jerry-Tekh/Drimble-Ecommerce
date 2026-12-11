@@ -88,12 +88,21 @@ export function StorefrontLayout() {
 
   return (
     <>
-      <div className="announcement">
-        <span>Thoughtful finds for everyday life.</span>
-        <span className="announcement__separator" aria-hidden="true">
-          |
-        </span>
-        <span>Prices shown in Nigerian naira</span>
+      <div className="announcement" aria-label="Store information">
+        <p className="visually-hidden">
+          Thoughtful finds for everyday life. Prices shown in Nigerian naira.
+        </p>
+        <div className="announcement__viewport" aria-hidden="true">
+          <div className="announcement__track">
+            {[0, 1].map((copy) => (
+              <span className="announcement__message" key={copy}>
+                <span>Thoughtful finds for everyday life.</span>
+                <span className="announcement__separator">•</span>
+                <span>Prices shown in Nigerian naira</span>
+              </span>
+            ))}
+          </div>
+        </div>
       </div>
       <header className="site-header">
         <Link className="wordmark" to="/" aria-label={`${storeName} home`}>

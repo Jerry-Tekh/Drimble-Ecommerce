@@ -192,6 +192,50 @@ export function CatalogState({
 
 export function CategorySection() {
   const resource = useResource<{ items: CatalogCategory[] }>('/categories');
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const [activeCategoryIndex, setActiveCategoryIndex] = useState(0);
+  const categoryCount = resource.status === 'success' ? resource.data.items.length : 0;
+
+  useEffect(() => {
+    const carousel = carouselRef.current;
+    if (!carousel) return;
+
+    function updateActiveCategory() {
+      const element = carouselRef.current;
+      if (!element) return;
+      const cards = Array.from(element.children);
+      if (cards.length === 0) return;
+
+      if (element.scrollLeft + element.clientWidth >= element.scrollWidth - 2) {
+        setActiveCategoryIndex(cards.length - 1);
+        return;
+      }
+
+      const current = cards.reduce(
+        (closest, card, index) => {
+          const left = card.getBoundingClientRect().left - element.getBoundingClientRect().left + element.scrollLeft;
+          const distance = Math.abs(left - element.scrollLeft);
+          return distance < closest.distance ? { index, distance } : closest;
+        },
+        { index: 0, distance: Number.POSITIVE_INFINITY },
+      );
+      setActiveCategoryIndex(current.index);
+    }
+
+    carousel.addEventListener('scroll', updateActiveCategory, { passive: true });
+    updateActiveCategory();
+    return () => carousel.removeEventListener('scroll', updateActiveCategory);
+  }, [categoryCount]);
+
+  function scrollToCategory(index: number) {
+    const carousel = carouselRef.current;
+    const card = carousel?.children.item(index);
+    if (!carousel || !(card instanceof HTMLElement)) return;
+    const left = card.getBoundingClientRect().left - carousel.getBoundingClientRect().left + carousel.scrollLeft;
+    carousel.scrollTo({ left, behavior: 'smooth' });
+    setActiveCategoryIndex(index);
+  }
+
   if (resource.status === 'loading') {
     return (
       <LoadingSpinner label="Loading collections" />
@@ -211,6 +255,7 @@ export function CategorySection() {
   return (
     <div className="category-carousel">
       <div
+        ref={carouselRef}
         className="category-grid"
         role="region"
         aria-label="Shop by category. Scroll horizontally to see more categories."
@@ -244,9 +289,18 @@ export function CategorySection() {
         ))}
       </div>
       {resource.data.items.length > 1 && (
-        <p className="category-scroll-cue" aria-hidden="true">
-          Swipe to explore <span>← →</span>
-        </p>
+        <div className="category-carousel__pagination" role="group" aria-label="Choose a category">
+          {resource.data.items.map((category, index) => (
+            <button
+              aria-label={`Show ${category.name}`}
+              aria-current={activeCategoryIndex === index ? 'step' : undefined}
+              className="category-carousel__dot"
+              key={category.slug}
+              onClick={() => scrollToCategory(index)}
+              type="button"
+            />
+          ))}
+        </div>
       )}
     </div>
   );
