@@ -104,17 +104,37 @@ export function AdminShippingPage() {
     }
   }
 
-  async function updateZone(zone: ShippingZone, isActive: boolean) {
+  async function updateZone(
+    event: FormEvent<HTMLFormElement>,
+    zone: ShippingZone,
+  ) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const name = String(data.get('name') ?? '').trim();
+    const countryCode = String(data.get('countryCode') ?? '')
+      .trim()
+      .toUpperCase();
+    const stateCodes = String(data.get('stateCodes') ?? '')
+      .split(',')
+      .map((code) => code.trim())
+      .filter(Boolean);
+    const isActive = data.has('isActive');
     setBusy(true);
     setError('');
     setFeedback('');
     try {
       await apiRequest(`/admin/shipping/zones/${encodeURIComponent(zone.id)}`, {
         method: 'PATCH',
-        body: { isActive },
+        body: { name, countryCode, stateCodes, isActive },
       });
-      setFeedback(`${zone.name} ${isActive ? 'activated' : 'deactivated'}.`);
-      setRefresh((current) => current + 1);
+      setZones((current) =>
+        current.map((item) =>
+          item.id === zone.id
+            ? { ...item, name, countryCode, stateCodes: stateCodes.map((code) => code.toUpperCase()), isActive }
+            : item,
+        ),
+      );
+      setFeedback(`${name} saved.`);
     } catch (requestError) {
       setError(safeError(requestError));
     } finally {
@@ -178,26 +198,41 @@ export function AdminShippingPage() {
     setFeedback('');
     try {
       const threshold = String(data.get('freeShippingThreshold') ?? '').trim();
+      const values = {
+        name: String(data.get('name') ?? '').trim(),
+        description: String(data.get('description') ?? '').trim() || null,
+        flatRateKobo: parseNairaToKobo(String(data.get('flatRate') ?? '')),
+        freeShippingThresholdKobo: threshold
+          ? parseNairaToKobo(threshold)
+          : null,
+        estimatedMinDays: data.get('estimatedMinDays')
+          ? Number(data.get('estimatedMinDays'))
+          : null,
+        estimatedMaxDays: data.get('estimatedMaxDays')
+          ? Number(data.get('estimatedMaxDays'))
+          : null,
+        isActive: data.has('isActive'),
+      };
       await apiRequest(`/admin/shipping/methods/${encodeURIComponent(method.id)}`, {
         method: 'PATCH',
-        body: {
-          name: data.get('name'),
-          description: data.get('description') || null,
-          flatRateKobo: parseNairaToKobo(String(data.get('flatRate') ?? '')),
-          freeShippingThresholdKobo: threshold
-            ? parseNairaToKobo(threshold)
-            : null,
-          estimatedMinDays: data.get('estimatedMinDays')
-            ? Number(data.get('estimatedMinDays'))
-            : null,
-          estimatedMaxDays: data.get('estimatedMaxDays')
-            ? Number(data.get('estimatedMaxDays'))
-            : null,
-          isActive: data.has('isActive'),
-        },
+        body: values,
       });
-      setFeedback(`${method.name} updated.`);
-      setRefresh((current) => current + 1);
+      setZones((current) =>
+        current.map((zone) => ({
+          ...zone,
+          methods: zone.methods.map((item) =>
+            item.id === method.id
+              ? {
+                  ...item,
+                  ...values,
+                  flatRateKobo: values.flatRateKobo,
+                  freeShippingThresholdKobo: values.freeShippingThresholdKobo,
+                }
+              : item,
+          ),
+        })),
+      );
+      setFeedback(`${values.name} updated.`);
     } catch (requestError) {
       setError(safeError(requestError));
     } finally {
@@ -228,7 +263,14 @@ export function AdminShippingPage() {
           </label>
           <label>
             Country code
-            <input maxLength={2} name="countryCode" pattern="[A-Za-z]{2}" required />
+            <input
+              defaultValue="NG"
+              maxLength={2}
+              name="countryCode"
+              pattern="[A-Za-z]{2}"
+              required
+              title="For Nigeria, use NG."
+            />
           </label>
           <label className="admin-shipping-form__wide">
             State / region values (comma-separated; leave empty for all in country)
@@ -246,7 +288,7 @@ export function AdminShippingPage() {
       {loading && <LoadingSpinner label="Loading shipping configuration" size="compact" />}
       <div className="admin-shipping-zones">
         {zones.map((zone) => (
-          <section className="admin-catalog-card" key={`${zone.id}-${refresh}`}>
+          <section className="admin-catalog-card" key={zone.id}>
             <div className="admin-shipping-zone__heading">
               <div>
                 <p className="eyebrow">{zone.countryCode}</p>
@@ -257,15 +299,38 @@ export function AdminShippingPage() {
                     : 'All regions in this country'}
                 </p>
               </div>
-              <button
-                className="button button--outline"
-                disabled={busy} aria-busy={busy}
-                onClick={() => void updateZone(zone, !zone.isActive)}
-                type="button"
-              >
-                {zone.isActive ? 'Deactivate zone' : 'Activate zone'}
-              </button>
             </div>
+            <form
+              className="admin-shipping-form"
+              onSubmit={(event) => void updateZone(event, zone)}
+            >
+              <label>
+                Zone name
+                <input defaultValue={zone.name} maxLength={120} name="name" required />
+              </label>
+              <label>
+                Country code
+                <input
+                  defaultValue={zone.countryCode}
+                  maxLength={2}
+                  name="countryCode"
+                  pattern="[A-Za-z]{2}"
+                  required
+                  title="For Nigeria, use NG."
+                />
+              </label>
+              <label className="admin-shipping-form__wide">
+                State / region values (comma-separated; leave empty for all in country)
+                <input defaultValue={zone.stateCodes.join(', ')} maxLength={1000} name="stateCodes" />
+              </label>
+              <label className="admin-shipping-checkbox">
+                <input defaultChecked={zone.isActive} name="isActive" type="checkbox" />
+                Active zone
+              </label>
+              <button className="button button--outline" disabled={busy} aria-busy={busy} type="submit">
+                Save zone
+              </button>
+            </form>
             <div className="admin-shipping-methods">
               {zone.methods.map((method) => (
                 <form

@@ -111,9 +111,25 @@ async function requestWithCsrfRecovery<T>(
 ): Promise<T> {
   const send = (requestInit: RequestInit) =>
     fetch(`${API_BASE_URL}${path}`, requestInit);
+  const sendAndParse = async (requestInit: RequestInit) => {
+    try {
+      return await parseResponse<T>(await send(requestInit));
+    } catch (error) {
+      const isSafeRead = (requestInit.method ?? 'GET').toUpperCase() === 'GET';
+      if (
+        !isSafeRead ||
+        !(error instanceof ApiClientError) ||
+        error.status < 500
+      ) {
+        throw error;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      return parseResponse<T>(await send(requestInit));
+    }
+  };
 
   try {
-    return await parseResponse<T>(await send(init));
+    return await sendAndParse(init);
   } catch (error) {
     if (
       !(error instanceof ApiClientError) ||
@@ -139,7 +155,7 @@ async function requestWithCsrfRecovery<T>(
     const retryHeaders = new Headers(init.headers);
     retryHeaders.set('authorization', `Bearer ${accessTokenValue}`);
     retryHeaders.set('x-csrf-token', csrfTokenValue);
-    return parseResponse<T>(await send({ ...init, headers: retryHeaders }));
+    return sendAndParse({ ...init, headers: retryHeaders });
   }
 }
 
