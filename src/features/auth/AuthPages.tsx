@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react';
+import { FiEye, FiEyeOff } from 'react-icons/fi';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { apiRequest, ApiClientError } from '../../api/client';
 import { canAccessAdmin } from '../dashboard/DashboardShell';
@@ -80,7 +81,7 @@ function PasswordField({
           onClick={() => setIsVisible((visible) => !visible)}
           type="button"
         >
-          {isVisible ? 'Hide' : 'Show'}
+          {isVisible ? <FiEyeOff aria-hidden="true" /> : <FiEye aria-hidden="true" />}
         </button>
       </span>
     </label>

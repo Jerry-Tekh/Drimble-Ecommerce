@@ -762,15 +762,6 @@ export function CartPage() {
 
   return (
     <main className="cart-page">
-      <div className="catalog-page__heading">
-        <div>
-          <p className="eyebrow">Your selection</p>
-          <h1>Shopping bag</h1>
-        </div>
-        <Link className="text-link" to="/shop">
-          Continue shopping <span aria-hidden="true">→</span>
-        </Link>
-      </div>
       <ol className="shopping-steps" aria-label="Checkout progress">
         <li aria-current="step">Shopping bag</li>
         <li>Account</li>

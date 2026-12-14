@@ -8633,3 +8633,91 @@ body {
   background: var(--market-blue-dark);
   color: #fff;
 }
+
+/* Place category names on their images as readable shopping tags. */
+.home-page .store-section--categories .category-card {
+  position: relative;
+}
+
+.home-page .store-section--categories .category-card__label {
+  position: absolute;
+  right: auto;
+  bottom: 10px;
+  left: 10px;
+  display: inline-flex;
+  width: fit-content;
+  min-height: 0;
+  max-width: calc(100% - 20px);
+  justify-content: flex-start;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: rgb(255 255 255 / 96%);
+  box-shadow: 0 2px 8px rgb(18 33 48 / 16%);
+  color: #202124;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: left;
+}
+
+/* Keep account entry pages in the same light retail style as the storefront. */
+.auth-page {
+  background: transparent;
+  padding-top: clamp(32px, 6vh, 64px);
+  padding-bottom: clamp(32px, 6vh, 64px);
+}
+
+.auth-card {
+  width: min(100%, 460px);
+  padding: clamp(24px, 5vw, 38px);
+  border: 1px solid #e2e5e8;
+  border-radius: 10px;
+  background: #fff;
+  color: #202124;
+  box-shadow: 0 4px 18px rgb(28 35 42 / 5%);
+}
+
+.auth-card h1 {
+  color: #202124;
+}
+
+.auth-card__description,
+.auth-card > p,
+.auth-card > div > p {
+  color: #60666c;
+}
+
+.auth-card a:not(.button) {
+  color: #a94300;
+}
+
+.auth-password-field__control input {
+  padding-right: 54px;
+  border-radius: 7px;
+}
+
+.auth-password-field__toggle {
+  right: 7px;
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  padding: 0;
+  border-radius: 6px;
+  color: var(--market-blue-dark);
+}
+
+.auth-password-field__toggle:hover {
+  background: #edf5fb;
+}
+
+.auth-password-field__toggle svg {
+  width: 18px;
+  height: 18px;
+}
+
+.auth-password-field__toggle:focus-visible {
+  outline-color: var(--market-blue);
+  outline-offset: 1px;
+}
