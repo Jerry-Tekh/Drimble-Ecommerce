@@ -181,7 +181,7 @@ export function DashboardShell({
             className="wordmark__logo"
             src="/assets/logo/drimbleLogo-mark.png"
           />
-          <span>NovaTrend</span>
+          <span>Drimble</span>
           <small>{area === 'admin' ? ' · Admin' : ' · My account'}</small>
         </Link>
         <div className="dashboard-topbar__actions">
@@ -207,7 +207,7 @@ export function DashboardShell({
           <Link
             className="dashboard-nav__brand"
             to={area === 'admin' ? '/admin' : '/account'}
-            title={area === 'admin' ? 'NovaTrend administration' : 'My account'}
+            title={area === 'admin' ? 'Drimble administration' : 'My account'}
           >
             <img
               alt=""
@@ -216,7 +216,7 @@ export function DashboardShell({
               src="/assets/logo/drimbleLogo-mark.png"
             />
             <span className="dashboard-nav__label">
-              NovaTrend
+              Drimble
               <small>{area === 'admin' ? 'STORE ADMIN' : 'MY ACCOUNT'}</small>
             </span>
           </Link>

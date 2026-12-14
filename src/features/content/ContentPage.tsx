@@ -84,7 +84,7 @@ export function ContentPage() {
     );
   return (
     <main className="content-page">
-      <p className="eyebrow">NovaTrend</p>
+      <p className="eyebrow">Drimble</p>
       <h1>{page.title}</h1>
       <div className="content-page__body">
         {paragraphs(page.content).map((paragraph, index) => (

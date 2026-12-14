@@ -472,7 +472,7 @@ export function CustomerWishlistPage() {
                 />
               </Link>
             ) : (
-              <div className="wishlist-card__placeholder">NovaTrend</div>
+              <div className="wishlist-card__placeholder">Drimble</div>
             )}
             <div className="wishlist-card__body">
               <p className="eyebrow">{item.variantName}</p>

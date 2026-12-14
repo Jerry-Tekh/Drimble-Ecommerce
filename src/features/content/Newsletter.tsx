@@ -9,7 +9,7 @@ function errorMessage(error: unknown) {
 }
 
 export function NewsletterSignup({
-  title = 'A little note from NovaTrend',
+  title = 'A little note from Drimble',
   body = 'Get occasional updates about new arrivals and store news. Confirm your email before we add you.',
 }: {
   title?: string;
@@ -50,7 +50,7 @@ export function NewsletterSignup({
   return (
     <section className="newsletter-signup" aria-labelledby="newsletter-heading">
       <div>
-        <p className="eyebrow">The NovaTrend note</p>
+        <p className="eyebrow">The Drimble note</p>
         <h2 id="newsletter-heading">{title}</h2>
         <p>{body}</p>
       </div>
@@ -148,8 +148,8 @@ function NewsletterTokenPage({ mode }: { mode: 'confirm' | 'unsubscribe' }) {
       </h1>
       <p>
         {mode === 'confirm'
-          ? 'Confirm that you want to receive occasional NovaTrend store updates.'
-          : 'You can stop receiving NovaTrend store updates here.'}
+          ? 'Confirm that you want to receive occasional Drimble store updates.'
+          : 'You can stop receiving Drimble store updates here.'}
       </p>
       {message ? (
         <p className="dashboard-success" role="status">

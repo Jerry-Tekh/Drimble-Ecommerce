@@ -72,8 +72,15 @@ export function StorefrontLayout() {
     };
   }, []);
 
-  const storeName = storeSettings?.name?.trim() || 'NovaTrend';
+  const storeName = (storeSettings?.name?.trim() || 'Drimble').replace(
+    /novatrend/gi,
+    'Drimble',
+  );
   const activeShopSort = new URLSearchParams(location.search).get('sort');
+
+  useEffect(() => {
+    document.title = `${storeName} | Storefront`;
+  }, [storeName]);
 
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

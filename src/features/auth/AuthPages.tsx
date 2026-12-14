@@ -152,7 +152,7 @@ export function LoginPage() {
         </button>
       </form>
       <p className="auth-switch">
-        New to NovaTrend? <Link to="/register">Create an account</Link>
+        New to Drimble? <Link to="/register">Create an account</Link>
       </p>
     </AuthLayout>
   );
@@ -188,7 +188,7 @@ export function RegisterPage() {
 
   return (
     <AuthLayout
-      eyebrow="Join NovaTrend"
+      eyebrow="Join Drimble"
       title="Create your account."
       description={returnTo
         ? 'We’ll email you a verification link, then continue you to checkout.'

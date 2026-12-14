@@ -11,7 +11,7 @@ describe('storefront foundation', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole('link', { name: 'NovaTrend home' })).toBeTruthy();
+    expect(screen.getByRole('link', { name: 'Drimble home' })).toBeTruthy();
     expect(
       screen.getByRole('heading', { name: /a little more you/i }),
     ).toBeTruthy();
