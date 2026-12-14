@@ -49,6 +49,44 @@ function authErrorMessage(error: unknown) {
     : 'We could not complete that request. Please try again.';
 }
 
+function PasswordField({
+  label,
+  name,
+  autoComplete,
+  minLength,
+}: {
+  label: string;
+  name: string;
+  autoComplete: string;
+  minLength?: number;
+}) {
+  const [isVisible, setIsVisible] = useState(false);
+
+  return (
+    <label className="auth-password-field">
+      {label}
+      <span className="auth-password-field__control">
+        <input
+          autoComplete={autoComplete}
+          minLength={minLength}
+          name={name}
+          required
+          type={isVisible ? 'text' : 'password'}
+        />
+        <button
+          aria-label={`${isVisible ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
+          aria-pressed={isVisible}
+          className="auth-password-field__toggle"
+          onClick={() => setIsVisible((visible) => !visible)}
+          type="button"
+        >
+          {isVisible ? 'Hide' : 'Show'}
+        </button>
+      </span>
+    </label>
+  );
+}
+
 export function LoginPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
@@ -94,15 +132,11 @@ export function LoginPage() {
           Email address
           <input autoComplete="email" name="email" required type="email" />
         </label>
-        <label>
-          Password
-          <input
-            autoComplete="current-password"
-            name="password"
-            required
-            type="password"
-          />
-        </label>
+        <PasswordField
+          autoComplete="current-password"
+          label="Password"
+          name="password"
+        />
         <div className="auth-form__aside">
           <Link to="/forgot-password">Forgot password?</Link>
         </div>
@@ -164,17 +198,15 @@ export function RegisterPage() {
           Email address
           <input autoComplete="email" name="email" required type="email" />
         </label>
-        <label>
-          Password
-          <input
+        <div className="auth-password-field-group">
+          <PasswordField
             autoComplete="new-password"
+            label="Password"
             minLength={12}
             name="password"
-            required
-            type="password"
           />
           <span className="field-hint">Use at least 12 characters.</span>
-        </label>
+        </div>
         <AuthFeedback state={feedback} />
         <button
           className="button button--primary"
@@ -340,16 +372,12 @@ export function ResetPasswordPage() {
       description="Use a unique password with at least 12 characters."
     >
       <form className="auth-form" onSubmit={handleSubmit}>
-        <label>
-          New password
-          <input
-            autoComplete="new-password"
-            minLength={12}
-            name="password"
-            required
-            type="password"
-          />
-        </label>
+        <PasswordField
+          autoComplete="new-password"
+          label="New password"
+          minLength={12}
+          name="password"
+        />
         <AuthFeedback state={feedback} />
         <button
           className="button button--primary"
