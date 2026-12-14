@@ -116,21 +116,27 @@ interface Movement {
 export function AdminInventoryPage() {
   const [query, setQuery] = useState('');
   const [items, setItems] = useState<InventoryRow[]>([]);
+  const [loading, setLoading] = useState(true);
   const [movements, setMovements] = useState<Record<string, Movement[]>>({});
   const [error, setError] = useState('');
   const [messageText, setMessageText] = useState('');
   const [busyId, setBusyId] = useState('');
   const [movementBusyId, setMovementBusyId] = useState('');
   const load = useCallback(
-    () =>
-      apiRequest<{ items: InventoryRow[] }>(
-        `/admin/inventory?q=${encodeURIComponent(query)}&pageSize=50`,
-      )
-        .then(({ items: rows }) => {
-          setItems(rows);
-          setError('');
-        })
-        .catch((reason: unknown) => setError(message(reason))),
+    async () => {
+      setLoading(true);
+      try {
+        const { items: rows } = await apiRequest<{ items: InventoryRow[] }>(
+          `/admin/inventory?q=${encodeURIComponent(query)}&pageSize=50`,
+        );
+        setItems(rows);
+        setError('');
+      } catch (reason: unknown) {
+        setError(message(reason));
+      } finally {
+        setLoading(false);
+      }
+    },
     [query],
   );
   useEffect(() => {
@@ -202,7 +208,9 @@ export function AdminInventoryPage() {
         </p>
       )}
       <div className="inventory-list">
-        {items.map((item) => (
+        {loading ? (
+          <LoadingSpinner label="Loading inventory" />
+        ) : items.map((item) => (
           <article
             className="dashboard-panel inventory-card"
             key={item.variantId}
@@ -279,7 +287,7 @@ export function AdminInventoryPage() {
             )}
           </article>
         ))}
-        {!items.length && !error && (
+        {!loading && !items.length && !error && (
           <p className="dashboard-empty">
             No inventory records found. Create a product variant before
             receiving stock.
