@@ -57,13 +57,13 @@ interface HomepageReview {
 
 export function Homepage({ sections = [] }: { sections?: HomepageSection[] }) {
   const featured = useResource<CatalogProductPage>(
-    '/products?featuredOnly=true&pageSize=4',
+    '/products?featuredOnly=true&pageSize=6',
   );
   const newArrivals = useResource<CatalogProductPage>(
-    '/products?sort=newest&pageSize=4',
+    '/products?sort=newest&pageSize=6',
   );
   const bestSellers = useResource<CatalogProductPage>(
-    '/products?sort=best_selling&pageSize=4',
+    '/products?sort=best_selling&pageSize=6',
   );
   const reviews = useResource<{ items: HomepageReview[] }>(
     '/content/homepage-reviews',
@@ -71,7 +71,6 @@ export function Homepage({ sections = [] }: { sections?: HomepageSection[] }) {
   const sectionsByKey = new Map(sections.map((item) => [item.key, item]));
   const getSection = (key: string) => sectionsByKey.get(key);
   const hero = getSection('hero');
-  const trust = getSection('trust') ?? getSection('service-information');
   const campaigns = sections
     .filter((item) => item.key.startsWith('campaign-'))
     .slice(0, 2);
@@ -120,34 +119,6 @@ export function Homepage({ sections = [] }: { sections?: HomepageSection[] }) {
               />
             </div>
           )}
-        </section>
-      ),
-    });
-  }
-
-  if (trust?.items?.length) {
-    blocks.push({
-      position: trust.position,
-      key: 'trust',
-      content: (
-        <section className="home-trust-section" aria-label={trust.title}>
-          <div className="home-trust-section__heading">
-            {trust.eyebrow && <p className="eyebrow">{trust.eyebrow}</p>}
-            <h2>{trust.title}</h2>
-            {trust.body && <p>{trust.body}</p>}
-          </div>
-          <ul>
-            {trust.items.map((item) => (
-              <li key={item}>
-                <span className="home-trust-section__icon" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" focusable="false">
-                    <path d="m12 3.5 1.9 5.6 5.6 2.9-5.6 1.9-1.9 5.6-1.9-5.6L4.5 12l5.6-2.9L12 3.5Z" />
-                  </svg>
-                </span>
-                {item}
-              </li>
-            ))}
-          </ul>
         </section>
       ),
     });

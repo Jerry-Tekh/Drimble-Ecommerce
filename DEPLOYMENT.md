@@ -15,10 +15,11 @@ configuration bundled into the browser. Never put
 database, payment, email, or Cloudinary secrets in a frontend environment
 variable. Update the environment value when the API hostname changes.
 
-For a Render static-site deployment, use `frontend` as the root directory,
-`npm ci && npm run build` as the build command, and `dist` as the publish
-directory. Set `VITE_API_BASE_URL` in the hosting provider's build environment;
-Vite embeds that value when it builds the site.
+For a Render static-site deployment, leave the root directory blank because
+the frontend repository root is the app root. Use `npm ci && npm run build` as
+the build command and `dist` as the publish directory. Set `VITE_API_BASE_URL`
+in the hosting provider's build environment; Vite embeds that value when it
+builds the site.
 
 The backend must allow the exact deployed frontend origin. Set `APP_ORIGIN` in
 the backend Render service to the frontend's origin, including the scheme and

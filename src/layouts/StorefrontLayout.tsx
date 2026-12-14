@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
+import { FiSearch, FiShoppingBag, FiUser } from 'react-icons/fi';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { apiRequest } from '../api/client';
 import type { CustomerCart } from '../api/contracts';
@@ -15,7 +16,6 @@ interface StorefrontSettings {
 }
 
 export function StorefrontLayout() {
-  const [searchOpen, setSearchOpen] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const navigate = useNavigate();
   const location = useLocation();
@@ -75,35 +75,15 @@ export function StorefrontLayout() {
   const storeName = storeSettings?.name?.trim() || 'NovaTrend';
   const activeShopSort = new URLSearchParams(location.search).get('sort');
 
-  useEffect(() => {
-    setSearchOpen(false);
-  }, [location.pathname, location.search]);
-
   function submitSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const query = searchTerm.trim();
     navigate(query ? `/shop?q=${encodeURIComponent(query)}` : '/shop');
-    setSearchOpen(false);
+    setSearchTerm('');
   }
 
   return (
     <>
-      <div className="announcement" aria-label="Store information">
-        <p className="visually-hidden">
-          Thoughtful finds for everyday life. Prices shown in Nigerian naira.
-        </p>
-        <div className="announcement__viewport" aria-hidden="true">
-          <div className="announcement__track">
-            {[0, 1].map((copy) => (
-              <span className="announcement__message" key={copy}>
-                <span>Thoughtful finds for everyday life.</span>
-                <span className="announcement__separator">•</span>
-                <span>Prices shown in Nigerian naira</span>
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
       <header className="site-header">
         <Link className="wordmark" to="/" aria-label={`${storeName} home`}>
           <img
@@ -114,6 +94,25 @@ export function StorefrontLayout() {
           />
           <span>{storeName}</span>
         </Link>
+        <form
+          className="site-search--header"
+          onSubmit={submitSearch}
+          role="search"
+        >
+          <label className="visually-hidden" htmlFor="store-search">
+            Search products
+          </label>
+          <input
+            id="store-search"
+            onChange={(event) => setSearchTerm(event.target.value)}
+            placeholder="Search products"
+            type="search"
+            value={searchTerm}
+          />
+          <button aria-label="Search" type="submit">
+            <FiSearch aria-hidden="true" />
+          </button>
+        </form>
         <nav className="primary-nav" aria-label="Main navigation">
           <Link aria-current={location.pathname === '/' ? 'page' : undefined} to="/">
             Home
@@ -138,45 +137,16 @@ export function StorefrontLayout() {
           </Link>
         </nav>
         <div className="header-actions" aria-label="Store actions">
-          <button
-            aria-label="Search"
-            aria-expanded={searchOpen}
-            aria-controls="store-search-panel"
-            className="icon-button"
-            onClick={() => setSearchOpen((open) => !open)}
-            title="Search products"
-            type="button"
-          >
-            <SearchIcon />
-          </button>
           <Link aria-label="Your account" className="icon-button" to="/account">
-            <AccountIcon />
+            <FiUser aria-hidden="true" />
           </Link>
           <Link aria-label={`Shopping bag${cartCount ? `, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}` : ''}`} className="icon-button bag-link" to="/cart">
-            <BagIcon />
+            <FiShoppingBag aria-hidden="true" />
             {cartCount > 0 && <span className="bag-count" aria-hidden="true">{cartCount > 99 ? '99+' : cartCount}</span>}
           </Link>
         </div>
       </header>
       {cartNotice && <div className="cart-toast" role="status" aria-live="polite">{cartNotice} <Link to="/cart">View bag</Link></div>}
-      {searchOpen && (
-        <form className="site-search" id="store-search-panel" onSubmit={submitSearch} role="search">
-          <label className="visually-hidden" htmlFor="store-search">
-            Search products
-          </label>
-          <input
-            autoFocus
-            id="store-search"
-            onChange={(event) => setSearchTerm(event.target.value)}
-            placeholder="Search products"
-            type="search"
-            value={searchTerm}
-          />
-          <button className="button button--primary" type="submit">
-            Search
-          </button>
-        </form>
-      )}
       <Outlet />
       <footer className="site-footer">
         <div className="site-footer__feature">
@@ -245,32 +215,5 @@ export function StorefrontLayout() {
         </div>
       </footer>
     </>
-  );
-}
-
-function SearchIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24">
-      <circle cx="10.8" cy="10.8" r="6.8" />
-      <path d="m16 16 5 5" />
-    </svg>
-  );
-}
-
-function AccountIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24">
-      <circle cx="12" cy="8" r="3.5" />
-      <path d="M4.7 20a7.3 7.3 0 0 1 14.6 0" />
-    </svg>
-  );
-}
-
-function BagIcon() {
-  return (
-    <svg aria-hidden="true" viewBox="0 0 24 24">
-      <path d="M5 8h14l1 13H4L5 8Z" />
-      <path d="M9 9V6a3 3 0 0 1 6 0v3" />
-    </svg>
   );
 }

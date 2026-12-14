@@ -1,4 +1,29 @@
 import { Fragment, useEffect, useState, type ReactNode } from 'react';
+import {
+  FiActivity,
+  FiBox,
+  FiChevronLeft,
+  FiChevronRight,
+  FiCreditCard,
+  FiFileText,
+  FiHeart,
+  FiHome,
+  FiImage,
+  FiMail,
+  FiMapPin,
+  FiPackage,
+  FiRefreshCcw,
+  FiSettings,
+  FiShield,
+  FiShoppingBag,
+  FiShoppingCart,
+  FiStar,
+  FiTag,
+  FiTruck,
+  FiUser,
+  FiUsers,
+} from 'react-icons/fi';
+import type { IconType } from 'react-icons';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 
 export interface DashboardNavigationItem {
@@ -15,6 +40,28 @@ export interface DashboardIdentity {
   roles: string[];
   permissions: string[];
 }
+
+const navigationIcons: Record<string, IconType> = {
+  Overview: FiHome,
+  'Products & media': FiPackage,
+  Inventory: FiBox,
+  Orders: FiShoppingBag,
+  Shipping: FiTruck,
+  Promotions: FiTag,
+  Payments: FiCreditCard,
+  Refunds: FiRefreshCcw,
+  Customers: FiUsers,
+  'Review moderation': FiStar,
+  'Homepage content': FiImage,
+  'Content pages': FiFileText,
+  Newsletter: FiMail,
+  'Store settings': FiSettings,
+  'Staff & roles': FiShield,
+  'Audit history': FiActivity,
+  Account: FiUser,
+  Addresses: FiMapPin,
+  Wishlist: FiHeart,
+};
 
 function getDisplayName(user: DashboardIdentity) {
   const suppliedName = user.name?.trim();
@@ -140,10 +187,7 @@ export function DashboardShell({
         <div className="dashboard-topbar__actions">
           <div className="dashboard-profile" aria-label={`Hi, welcome ${getDisplayName(user)}`}>
             <span className="dashboard-profile__icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none">
-                <circle cx="12" cy="8" r="3.25" />
-                <path d="M5.5 20c.35-3.55 2.8-5.5 6.5-5.5s6.15 1.95 6.5 5.5" />
-              </svg>
+              <FiUser aria-hidden="true" />
             </span>
             <span className="dashboard-profile__welcome">
               Hi, welcome <strong>{getDisplayName(user)}</strong>
@@ -183,31 +227,37 @@ export function DashboardShell({
             aria-expanded={!collapsed}
             aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
           >
+            {collapsed ? (
+              <FiChevronRight aria-hidden="true" />
+            ) : (
+              <FiChevronLeft aria-hidden="true" />
+            )}
             <span className="dashboard-sidebar-toggle__label">
               {collapsed ? 'Expand' : 'Collapse'}
             </span>
           </button>
-          {visibleLinks.map(({ label, to, group }, index) => (
-            <Fragment key={to}>
-              {area === 'admin' && group &&
-                visibleLinks[index - 1]?.group !== group && (
-                  <span className="dashboard-nav-caption">
-                    {group}
+          {visibleLinks.map(({ label, to, group }, index) => {
+            const NavigationIcon = navigationIcons[label] ?? FiHome;
+            return (
+              <Fragment key={to}>
+                {area === 'admin' && group &&
+                  visibleLinks[index - 1]?.group !== group && (
+                    <span className="dashboard-nav-caption">{group}</span>
+                  )}
+                <NavLink
+                  end={to === '/admin' || to === '/account'}
+                  title={label}
+                  to={to}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  <span className="dashboard-nav__icon" aria-hidden="true">
+                    <NavigationIcon aria-hidden="true" />
                   </span>
-                )}
-              <NavLink
-                end={to === '/admin' || to === '/account'}
-                title={label}
-                to={to}
-                onClick={() => setMobileOpen(false)}
-              >
-                <span className="dashboard-nav__icon" aria-hidden="true">
-                  {label.slice(0, 2).toUpperCase()}
-                </span>
-                <span className="dashboard-nav__label">{label}</span>
-              </NavLink>
-            </Fragment>
-          ))}
+                  <span className="dashboard-nav__label">{label}</span>
+                </NavLink>
+              </Fragment>
+            );
+          })}
           {area === 'admin' ? (
             <Link
               className="dashboard-nav__store"
@@ -228,7 +278,7 @@ export function DashboardShell({
               onClick={() => setMobileOpen(false)}
             >
               <span className="dashboard-nav__icon" aria-hidden="true">
-                SH
+                <FiShoppingCart aria-hidden="true" />
               </span>
               <span className="dashboard-nav__label">Continue shopping</span>
             </Link>
