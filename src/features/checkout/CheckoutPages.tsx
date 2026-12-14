@@ -1,4 +1,4 @@
-import {
+﻿import {
   useCallback,
   useEffect,
   useRef,
@@ -12,6 +12,7 @@ import type { CustomerCart } from '../../api/contracts';
 import {
   clearCheckoutSubmissionKeys,
   submitCheckoutIntent,
+  type CheckoutResponse,
 } from './checkoutSubmission';
 
 interface DeliveryQuote {
@@ -116,8 +117,49 @@ export function CheckoutPage() {
   useEffect(() => {
     let active = true;
     apiRequest<{ cart: CustomerCart }>('/cart')
-      .then(({ cart: currentCart }) => {
-        if (active) setCart(currentCart);
+      .then(async ({ cart: currentCart }) => {
+        if (!active) return;
+        setCart(currentCart);
+        if (currentCart.items.length > 0) return;
+
+        const checkoutKey = sessionStorage.getItem('novatrend.checkout.active');
+        if (!checkoutKey) return;
+        try {
+          const recovery = await apiRequest<{ checkout: CheckoutResponse }>(
+            `/checkout/recovery/${encodeURIComponent(checkoutKey)}`,
+          );
+          if (!active) return;
+          let recoveredCheckout = recovery.checkout;
+          if (
+            recoveredCheckout.paymentStatus === 'PENDING' &&
+            !recoveredCheckout.authorizationUrl
+          ) {
+            const continuation = await apiRequest<{
+              checkout: CheckoutResponse;
+            }>(`/checkout/recovery/${encodeURIComponent(checkoutKey)}/continue`, {
+              method: 'POST',
+            });
+            recoveredCheckout = continuation.checkout;
+          }
+          if (!active) return;
+          const recoveredPayment: PaymentResult = {
+            orderNumber: recoveredCheckout.orderNumber,
+            reference: recoveredCheckout.paymentReference,
+            status: recoveredCheckout.paymentStatus,
+            authorizationUrl: recoveredCheckout.authorizationUrl,
+          };
+          setPayment(recoveredPayment);
+          if (recoveredPayment.authorizationUrl) {
+            window.location.assign(recoveredPayment.authorizationUrl);
+          }
+        } catch (error) {
+          if (
+            active &&
+            (!(error instanceof ApiClientError) || error.status !== 404)
+          ) {
+            setFeedback(userSafeError(error));
+          }
+        }
       })
       .catch((error: unknown) => {
         if (active) setFeedback(userSafeError(error));
@@ -214,6 +256,7 @@ export function CheckoutPage() {
 
   async function submitCheckout(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!cart) return;
     if (!quote || !selectedMethod || !quote.totalKobo) {
       setFeedback('Choose a delivery method and update the order estimate first.');
       return;
@@ -229,7 +272,7 @@ export function CheckoutPage() {
     setBusy(true);
     setFeedback('');
     try {
-      const checkout = await submitCheckoutIntent(intent);
+      const checkout = await submitCheckoutIntent(intent, cart.items);
       const paymentResult: PaymentResult = {
         orderNumber: checkout.orderNumber,
         reference: checkout.paymentReference,
@@ -265,10 +308,39 @@ export function CheckoutPage() {
     );
   }
   if (cart.items.length === 0) {
+    if (payment) {
+      return (
+        <main className="page-message">
+          <p className="eyebrow">Checkout recovered</p>
+          <h1>
+            {payment.status === 'SUCCEEDED'
+              ? 'Your order is confirmed.'
+              : payment.status === 'MANUAL_REVIEW'
+                ? 'We are checking your payment.'
+                : 'Payment is not confirmed yet.'}
+          </h1>
+          <p className="page-message__description">
+            Order reference: {payment.orderNumber}
+          </p>
+          {feedback && (
+            <p className="auth-feedback auth-feedback--error" role="alert">
+              {feedback}
+            </p>
+          )}
+          <Link
+            className="button button--primary"
+            to={`/payments/callback?reference=${encodeURIComponent(payment.reference)}`}
+          >
+            Check payment status
+          </Link>
+        </main>
+      );
+    }
     return (
       <main className="page-message">
         <p className="eyebrow">Checkout</p>
         <h1>Your bag is empty.</h1>
+        {feedback && <p className="page-message__description">{feedback}</p>}
         <Link className="button button--primary" to="/shop">
           Explore the collection
         </Link>
@@ -314,10 +386,7 @@ export function CheckoutPage() {
           id="checkout-address"
           onChange={(event) => {
             const target = event.target;
-            if (
-              target instanceof HTMLInputElement &&
-              target.name !== 'couponCode'
-            ) {
+            if (target instanceof HTMLInputElement) {
               invalidateQuote();
             }
           }}
@@ -368,13 +437,14 @@ export function CheckoutPage() {
               <input autoComplete="postal-code" name="postalCode" />
             </label>
             <label>
-              Country code
+              Country code (2 letters)
               <input
                 autoComplete="off"
+                defaultValue="NG"
                 maxLength={2}
                 name="countryCode"
                 pattern="[A-Za-z]{2}"
-                placeholder="e.g. NG"
+                title="For Nigeria, enter NG."
                 required
               />
             </label>
@@ -402,26 +472,38 @@ export function CheckoutPage() {
           >
             {busy ? 'Calculating…' : 'Get delivery options'}
           </button>
-          {quote && (
-            <label>
-              Delivery method
-              <select
-                disabled={busy}
-              aria-busy={busy}
-                onChange={(event) =>
-                  void selectShippingMethod(event.target.value)
-                }
-                required
-                value={selectedMethod}
-              >
-                <option value="">Choose a delivery method</option>
-                {quote.shippingOptions.map((option) => (
-                  <option key={option.id} value={option.id}>
-                    {option.name} — {formatPrice(option.feeKobo)}
-                  </option>
-                ))}
-              </select>
-            </label>
+          {quote && quote.shippingOptions.length === 0 && (
+            <p className="checkout-delivery-empty" role="status">
+              No delivery methods are available for this location. Check the
+              country code and region, or contact us for help.
+            </p>
+          )}
+          {quote && quote.shippingOptions.length > 0 && (
+            <>
+              <p className="checkout-delivery-hint" role="status">
+                Choose a delivery method to see its fee and update your total.
+              </p>
+              <label>
+                Delivery method
+                <select
+                  disabled={busy}
+                  aria-busy={busy}
+                  onChange={(event) => void selectShippingMethod(event.target.value)}
+                  required
+                  value={selectedMethod}
+                >
+                  <option value="">Choose a delivery method</option>
+                  {quote.shippingOptions.map((option) => (
+                    <option key={option.id} value={option.id}>
+                      {option.name} - {formatPrice(option.feeKobo)}
+                      {option.estimatedMinDays !== null &&
+                        option.estimatedMaxDays !== null &&
+                        ` (${option.estimatedMinDays}-${option.estimatedMaxDays} days)`}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </>
           )}
         </form>
         <aside className="checkout-summary">
@@ -429,7 +511,7 @@ export function CheckoutPage() {
           {cart.items.map((item) => (
             <div className="cart-summary__row" key={item.variantId}>
               <span>
-                {item.productName} × {item.quantity}
+                {item.productName} Ã— {item.quantity}
               </span>
               <strong>{formatPrice(item.lineTotalKobo)}</strong>
             </div>

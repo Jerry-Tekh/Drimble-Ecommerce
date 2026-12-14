@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+﻿import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
 import {
   Link,
@@ -19,26 +19,6 @@ export type Resource<T> =
   | { status: 'loading' }
   | { status: 'error'; message: string }
   | { status: 'success'; data: T };
-
-interface CartPricingQuote {
-  currency: 'NGN';
-  subtotalKobo: string;
-  discountKobo: string;
-  shippingKobo: string | null;
-  taxKobo: string | null;
-  totalKobo: string | null;
-  checkoutAvailable: boolean;
-  blockers: string[];
-  coupon: { id: string; code: string; discountKobo: string } | null;
-  shippingOptions: Array<{
-    id: string;
-    name: string;
-    description: string | null;
-    feeKobo: string;
-    estimatedMinDays: number | null;
-    estimatedMaxDays: number | null;
-  }>;
-}
 
 export function useResource<T>(path: string): Resource<T> {
   const [resource, setResource] = useState<Resource<T>>({ status: 'loading' });
@@ -752,22 +732,9 @@ export function CartPage() {
   const [refresh, setRefresh] = useState(0);
   const [busyVariant, setBusyVariant] = useState<string | null>(null);
   const [feedback, setFeedback] = useState('');
-  const [quote, setQuote] = useState<CartPricingQuote | null>(null);
-  const [quoteError, setQuoteError] = useState('');
-  const [quoteBusy, setQuoteBusy] = useState(false);
-  const [selectedShippingMethodId, setSelectedShippingMethodId] = useState('');
-  const quoteRequestId = useRef(0);
   const resource = useResource<{ cart: CustomerCart }>(
     `/cart?refresh=${refresh}`,
   );
-
-  function invalidateQuote() {
-    quoteRequestId.current += 1;
-    setQuote(null);
-    setQuoteError('');
-    setQuoteBusy(false);
-    setSelectedShippingMethodId('');
-  }
 
   async function updateQuantity(variantId: string, quantity: number) {
     setBusyVariant(variantId);
@@ -778,7 +745,6 @@ export function CartPage() {
         { method: 'PATCH', body: { quantity } },
       );
       window.dispatchEvent(new CustomEvent('cart:updated', { detail: result.cart }));
-      invalidateQuote();
       setRefresh((value) => value + 1);
     } catch (error) {
       setFeedback(
@@ -800,7 +766,6 @@ export function CartPage() {
       });
       const result = await apiRequest<{ cart: CustomerCart }>('/cart');
       window.dispatchEvent(new CustomEvent('cart:updated', { detail: result.cart }));
-      invalidateQuote();
       setRefresh((value) => value + 1);
     } catch (error) {
       setFeedback(
@@ -810,59 +775,6 @@ export function CartPage() {
       );
     } finally {
       setBusyVariant(null);
-    }
-  }
-
-  async function requestQuote(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const requestId = quoteRequestId.current + 1;
-    quoteRequestId.current = requestId;
-    setQuoteBusy(true);
-    setQuoteError('');
-    try {
-      const result = await apiRequest<{ quote: CartPricingQuote }>(
-        '/pricing/quote',
-        {
-          method: 'POST',
-          body: {
-            countryCode: String(formData.get('countryCode') ?? ''),
-            stateCode:
-              String(formData.get('stateCode') ?? '').trim() || undefined,
-            shippingMethodId:
-              String(formData.get('shippingMethodId') ?? '').trim() ||
-              undefined,
-            couponCode:
-              String(formData.get('couponCode') ?? '').trim() || undefined,
-          },
-        },
-      );
-      if (quoteRequestId.current === requestId) {
-        setQuote(result.quote);
-        const requestedMethodId = String(
-          formData.get('shippingMethodId') ?? '',
-        ).trim();
-        setSelectedShippingMethodId(
-          result.quote.shippingOptions.some(
-            (option) => option.id === requestedMethodId,
-          )
-            ? requestedMethodId
-            : '',
-        );
-      }
-    } catch (error) {
-      if (quoteRequestId.current === requestId) {
-        setQuote(null);
-        setQuoteError(
-          error instanceof ApiClientError
-            ? error.message
-            : 'We could not calculate delivery and discount options.',
-        );
-      }
-    } finally {
-      if (quoteRequestId.current === requestId) {
-        setQuoteBusy(false);
-      }
     }
   }
 
@@ -1029,128 +941,10 @@ export function CartPage() {
               <span>Subtotal</span>
               <strong>{formatPrice(cart.subtotalKobo)}</strong>
             </div>
-            <form className="cart-quote-form" onSubmit={requestQuote}>
-              <label>
-                Delivery country code (2 letters)
-                <input
-                  autoComplete="off"
-                  maxLength={2}
-                  name="countryCode"
-                  onChange={invalidateQuote}
-                  pattern="[A-Za-z]{2}"
-                  placeholder="e.g. NG"
-                  required
-                />
-              </label>
-              <label>
-                State or region
-                <input
-                  autoComplete="address-level1"
-                  maxLength={120}
-                  name="stateCode"
-                  onChange={invalidateQuote}
-                  placeholder="Optional"
-                />
-              </label>
-              <label>
-                Coupon code
-                <input
-                  autoComplete="off"
-                  maxLength={64}
-                  name="couponCode"
-                  onChange={invalidateQuote}
-                  placeholder="Optional"
-                />
-              </label>
-              {quote && (
-                <div
-                  aria-label="Delivery quote"
-                  className="cart-quote-result"
-                  role="group"
-                >
-                  {quote.coupon && (
-                    <div className="cart-summary__row">
-                      <span>Coupon ({quote.coupon.code})</span>
-                      <strong>-{formatPrice(quote.discountKobo)}</strong>
-                    </div>
-                  )}
-                  {quote.shippingOptions.length > 0 ? (
-                    <label>
-                      Delivery method
-                      <select
-                        name="shippingMethodId"
-                        onChange={(event) => {
-                          const methodId = event.target.value;
-                          setSelectedShippingMethodId(methodId);
-                          setQuote((current) =>
-                            current
-                              ? {
-                                  ...current,
-                                  shippingKobo: null,
-                                  totalKobo: null,
-                                  blockers: methodId
-                                    ? ['CHECKOUT_NOT_IMPLEMENTED']
-                                    : [
-                                        'SHIPPING_METHOD_REQUIRED',
-                                        'CHECKOUT_NOT_IMPLEMENTED',
-                                      ],
-                                }
-                              : current,
-                          );
-                        }}
-                        required
-                        value={selectedShippingMethodId}
-                      >
-                        <option value="">Choose a delivery method</option>
-                        {quote.shippingOptions.map((option) => (
-                          <option key={option.id} value={option.id}>
-                            {option.name} — {formatPrice(option.feeKobo)}
-                            {option.estimatedMinDays !== null &&
-                              option.estimatedMaxDays !== null &&
-                              ` (${option.estimatedMinDays}-${option.estimatedMaxDays} days)`}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  ) : (
-                    <p>No configured delivery option covers this address.</p>
-                  )}
-                  {quote.shippingKobo !== null && (
-                    <div className="cart-summary__row">
-                      <span>Delivery</span>
-                      <strong>{formatPrice(quote.shippingKobo)}</strong>
-                    </div>
-                  )}
-                  {quote.totalKobo !== null && (
-                    <div className="cart-summary__row">
-                      <span>Estimated total</span>
-                      <strong>{formatPrice(quote.totalKobo)}</strong>
-                    </div>
-                  )}
-                  <p>
-                    This estimate may change if your bag or delivery details
-                    change.
-                  </p>
-                </div>
-              )}
-              <button
-                className="button button--outline"
-                disabled={quoteBusy}
-                aria-busy={quoteBusy}
-                type="submit"
-              >
-                {quoteBusy
-                  ? 'Calculating…'
-                  : selectedShippingMethodId
-                    ? 'Update total estimate'
-                    : 'Get delivery options'}
-              </button>
-            </form>
-            {quoteError && (
-              <p className="filter-error" role="alert">
-                {quoteError}
-              </p>
-            )}
+            <p className="cart-summary__note">
+              Enter your delivery address at checkout to see available delivery
+              methods and the final total.
+            </p>
             <Link className="button button--primary" to="/checkout">
               Proceed to checkout
             </Link>

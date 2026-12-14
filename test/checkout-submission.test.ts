@@ -45,8 +45,9 @@ describe('checkout submission', () => {
     });
     vi.stubGlobal('fetch', fetcher);
 
-    await submitCheckoutIntent(intent);
-    await submitCheckoutIntent(intent);
+    const items = [{ variantId: 'variant-1', quantity: 2 }];
+    await submitCheckoutIntent(intent, items);
+    await submitCheckoutIntent(intent, items);
 
     const checkoutCalls = fetcher.mock.calls.filter(([url]) =>
       String(url).endsWith('/checkout'),
@@ -60,6 +61,9 @@ describe('checkout submission', () => {
     );
     expect(new Headers(secondOptions?.headers).get('idempotency-key')).toBe(
       '9b4e1997-5e91-4c9d-9a9f-c7ec1d2b03a4',
+    );
+    expect(new Headers(firstOptions?.headers).get('x-cart-fingerprint')).toMatch(
+      /^[a-f0-9]{64}$/,
     );
   });
 
