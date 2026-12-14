@@ -436,10 +436,12 @@ export function AdminTeamPage() {
   const [selectedPermissions, setSelectedPermissions] = useState<string[]>([]);
   const [assignments, setAssignments] = useState<Record<string, string>>({});
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
+    setLoading(true);
     setError('');
     try {
       const [roleResult, staffResult] = await Promise.all([
@@ -468,6 +470,8 @@ export function AdminTeamPage() {
       );
     } catch (reason) {
       setError(feedback(reason));
+    } finally {
+      setLoading(false);
     }
   }, [search]);
   useEffect(() => {
@@ -569,6 +573,10 @@ export function AdminTeamPage() {
           {message}
         </p>
       )}
+      {loading ? (
+        <LoadingSpinner label="Loading staff and roles" />
+      ) : (
+      <>
       <div className="admin-grid admin-grid--wide-left">
         <section className="dashboard-panel">
           <div className="dashboard-panel__heading">
@@ -766,6 +774,8 @@ export function AdminTeamPage() {
           </p>
         )}
       </section>
+      </>
+      )}
     </section>
   );
 }
@@ -782,11 +792,13 @@ export function AdminAuditPage() {
       metadata: unknown;
     }>
   >([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   useEffect(() => {
     apiRequest<{ items: typeof items }>('/admin/audit?pageSize=50')
       .then(({ items: rows }) => setItems(rows))
-      .catch((reason: unknown) => setError(feedback(reason)));
+      .catch((reason: unknown) => setError(feedback(reason)))
+      .finally(() => setLoading(false));
   }, []);
   return (
     <section className="admin-page">
@@ -799,6 +811,8 @@ export function AdminAuditPage() {
         </p>
       )}
       <div className="dashboard-panel responsive-table">
+        {loading ? <LoadingSpinner label="Loading audit history" size="compact" /> : (
+        <>
         <table>
           <thead>
             <tr>
@@ -828,6 +842,8 @@ export function AdminAuditPage() {
         </table>
         {!items.length && !error && (
           <p className="dashboard-empty">No audit entries yet.</p>
+        )}
+        </>
         )}
       </div>
     </section>

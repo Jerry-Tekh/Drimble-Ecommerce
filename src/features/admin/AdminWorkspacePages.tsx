@@ -22,17 +22,23 @@ export function AdminCustomersPage() {
       ordersCount: number;
     }>
   >([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const load = useCallback(
-    () =>
-      apiRequest<{ items: typeof items }>(
+    async () => {
+      setLoading(true);
+      try {
+        const { items: rows } = await apiRequest<{ items: typeof items }>(
         `/admin/customers?q=${encodeURIComponent(query)}&pageSize=50`,
-      )
-        .then(({ items: rows }) => {
-          setItems(rows);
-          setError('');
-        })
-        .catch((reason: unknown) => setError(message(reason))),
+        );
+        setItems(rows);
+        setError('');
+      } catch (reason) {
+        setError(message(reason));
+      } finally {
+        setLoading(false);
+      }
+    },
     [query],
   );
   useEffect(() => {
@@ -61,6 +67,8 @@ export function AdminCustomersPage() {
         </p>
       )}
       <div className="dashboard-panel responsive-table">
+        {loading ? <LoadingSpinner label="Loading customers" size="compact" /> : (
+        <>
         <table>
           <thead>
             <tr>
@@ -89,6 +97,8 @@ export function AdminCustomersPage() {
         </table>
         {!items.length && !error && (
           <p className="dashboard-empty">No customer accounts found.</p>
+        )}
+        </>
         )}
       </div>
     </section>
@@ -332,11 +342,13 @@ function formatAmount(value: string) {
 
 export function AdminPaymentsPage() {
   const [items, setItems] = useState<PaymentRow[]>([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   useEffect(() => {
     apiRequest<{ items: PaymentRow[] }>('/admin/payments?pageSize=50')
       .then(({ items: rows }) => setItems(rows))
-      .catch((reason: unknown) => setError(message(reason)));
+      .catch((reason: unknown) => setError(message(reason)))
+      .finally(() => setLoading(false));
   }, []);
   return (
     <section className="admin-page">
@@ -352,6 +364,8 @@ export function AdminPaymentsPage() {
         </p>
       )}
       <div className="dashboard-panel responsive-table">
+        {loading ? <LoadingSpinner label="Loading payments" size="compact" /> : (
+        <>
         <table>
           <thead>
             <tr>
@@ -387,6 +401,8 @@ export function AdminPaymentsPage() {
         {!items.length && !error && (
           <p className="dashboard-empty">No payment attempts found.</p>
         )}
+        </>
+        )}
       </div>
     </section>
   );
@@ -394,11 +410,13 @@ export function AdminPaymentsPage() {
 
 export function AdminRefundsPage() {
   const [items, setItems] = useState<RefundRow[]>([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   useEffect(() => {
     apiRequest<{ items: RefundRow[] }>('/admin/refunds?pageSize=50')
       .then(({ items: rows }) => setItems(rows))
-      .catch((reason: unknown) => setError(message(reason)));
+      .catch((reason: unknown) => setError(message(reason)))
+      .finally(() => setLoading(false));
   }, []);
   return (
     <section className="admin-page">
@@ -414,6 +432,8 @@ export function AdminRefundsPage() {
         </p>
       )}
       <div className="dashboard-panel responsive-table">
+        {loading ? <LoadingSpinner label="Loading refunds" size="compact" /> : (
+        <>
         <table>
           <thead>
             <tr>
@@ -443,6 +463,8 @@ export function AdminRefundsPage() {
         {!items.length && !error && (
           <p className="dashboard-empty">No refund records found.</p>
         )}
+        </>
+        )}
       </div>
     </section>
   );
@@ -462,15 +484,24 @@ interface ReviewRow {
 
 export function AdminReviewsPage() {
   const [items, setItems] = useState<ReviewRow[]>([]);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState('');
   const load = useCallback(
-    () =>
-      apiRequest<{ items: ReviewRow[] }>(
-        '/admin/reviews?status=PENDING&pageSize=50',
-      )
-        .then(({ items: rows }) => setItems(rows))
-        .catch((reason: unknown) => setError(message(reason))),
+    async () => {
+      setLoading(true);
+      try {
+        const { items: rows } = await apiRequest<{ items: ReviewRow[] }>(
+          '/admin/reviews?status=PENDING&pageSize=50',
+        );
+        setItems(rows);
+        setError('');
+      } catch (reason) {
+        setError(message(reason));
+      } finally {
+        setLoading(false);
+      }
+    },
     [],
   );
   useEffect(() => {
@@ -505,7 +536,7 @@ export function AdminReviewsPage() {
         </p>
       )}
       <div className="review-list">
-        {items.map((item) => (
+        {loading ? <LoadingSpinner label="Loading reviews" /> : items.map((item) => (
           <article className="dashboard-panel review-card" key={item.id}>
             <div className="role-card__heading">
               <h2>{item.product.name}</h2>
@@ -540,7 +571,7 @@ export function AdminReviewsPage() {
             </div>
           </article>
         ))}
-        {!items.length && !error && (
+        {!loading && !items.length && !error && (
           <p className="dashboard-empty">
             No reviews are waiting for moderation.
           </p>
@@ -565,13 +596,24 @@ export function AdminContentPage() {
   const [items, setItems] = useState<ContentPage[]>([]);
   const [editing, setEditing] = useState<ContentPage | null>(null);
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(true);
   const [success, setSuccess] = useState('');
   const [busy, setBusy] = useState(false);
   const load = useCallback(
-    () =>
-      apiRequest<{ items: ContentPage[] }>('/admin/content/pages')
-        .then(({ items: rows }) => setItems(rows))
-        .catch((reason: unknown) => setError(message(reason))),
+    async () => {
+      setLoading(true);
+      try {
+        const { items: rows } = await apiRequest<{ items: ContentPage[] }>(
+          '/admin/content/pages',
+        );
+        setItems(rows);
+        setError('');
+      } catch (reason) {
+        setError(message(reason));
+      } finally {
+        setLoading(false);
+      }
+    },
     [],
   );
   useEffect(() => {
@@ -636,6 +678,7 @@ export function AdminContentPage() {
           {success}
         </p>
       )}
+      {loading ? <LoadingSpinner label="Loading content pages" /> : (
       <div className="admin-grid admin-grid--wide-left">
         <div className="dashboard-panel">
           <h2>Pages</h2>
@@ -655,7 +698,7 @@ export function AdminContentPage() {
               </button>
             </article>
           ))}
-          {!items.length && (
+          {!items.length && !error && (
             <p className="dashboard-empty">No CMS pages yet.</p>
           )}
         </div>
@@ -736,6 +779,7 @@ export function AdminContentPage() {
           )}
         </form>
       </div>
+      )}
     </section>
   );
 }

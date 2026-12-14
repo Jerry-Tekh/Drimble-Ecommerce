@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { ApiClientError, apiRequest, apiUpload } from '../../api/client.ts';
+import { LoadingSpinner } from '../../components/LoadingSpinner';
 
 interface HomepageSection {
   id: string;
@@ -147,8 +148,10 @@ export function AdminHomepageContentPage() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
+    setLoading(true);
     try {
       const [sectionResult, mediaResult] = await Promise.all([
         apiRequest<{ items: HomepageSection[] }>('/admin/content/homepage'),
@@ -163,6 +166,8 @@ export function AdminHomepageContentPage() {
       setError('');
     } catch (reason) {
       setError(message(reason));
+    } finally {
+      setLoading(false);
     }
   }, []);
 
@@ -325,6 +330,7 @@ export function AdminHomepageContentPage() {
           {success}
         </p>
       )}
+      {loading ? <LoadingSpinner label="Loading homepage content" /> : (
       <div className="admin-grid admin-grid--wide-left">
         <section className="dashboard-panel">
           <h2>Sections</h2>
@@ -355,7 +361,7 @@ export function AdminHomepageContentPage() {
               </button>
             </article>
           ))}
-          {!items.length && (
+          {!items.length && !error && (
             <p className="dashboard-empty">
               No homepage sections configured yet.
             </p>
@@ -548,6 +554,7 @@ export function AdminHomepageContentPage() {
           )}
         </form>
       </div>
+      )}
     </section>
   );
 }

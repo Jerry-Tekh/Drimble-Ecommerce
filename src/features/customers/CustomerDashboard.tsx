@@ -134,6 +134,7 @@ export function CustomerOverviewPage() {
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [wishlistCount, setWishlistCount] = useState(0);
   const [orderCount, setOrderCount] = useState(0);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   useEffect(() => {
     Promise.all([
@@ -148,7 +149,8 @@ export function CustomerOverviewPage() {
         setWishlistCount(wishlistResult.items.length);
         setOrderCount(orderResult.pagination.totalItems);
       })
-      .catch((reason: unknown) => setError(errorText(reason)));
+      .catch((reason: unknown) => setError(errorText(reason)))
+      .finally(() => setLoading(false));
   }, []);
   return (
     <section className="customer-account-page">
@@ -159,7 +161,9 @@ export function CustomerOverviewPage() {
           {error}
         </p>
       )}
-      <div className="customer-summary-grid">
+      {loading ? (
+        <LoadingSpinner label="Loading account overview" />
+      ) : <div className="customer-summary-grid">
         <Link className="customer-summary-card" to="/account/orders">
           <span>Recent orders</span>
           <strong>{orderCount}</strong>
@@ -175,7 +179,7 @@ export function CustomerOverviewPage() {
           <strong>{wishlistCount}</strong>
           <small>Keep your favourite finds close</small>
         </Link>
-      </div>
+      </div>}
       <section className="dashboard-panel account-status-panel">
         <p className="eyebrow">Account status</p>
         <h3>Profile</h3>
@@ -353,7 +357,7 @@ export function CustomerAddressesPage() {
         )}
       </div>
       {loading && <LoadingSpinner label="Loading addresses" size="compact" />}
-      {formOpen || addresses.length === 0 ? (
+      {!loading && (formOpen || addresses.length === 0) ? (
         <section className="dashboard-panel address-form-panel">
           <p className="eyebrow">
             {editing ? 'Update delivery details' : 'New delivery details'}
@@ -532,7 +536,9 @@ export function CustomerReviewsPage() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(true);
   const load = useCallback(async () => {
+    setLoading(true);
     try {
       const [eligible, ownReviews] = await Promise.all([
         apiRequest<{ items: EligibleProduct[] }>('/account/reviews/eligible'),
@@ -543,6 +549,8 @@ export function CustomerReviewsPage() {
       setError('');
     } catch (reason) {
       setError(errorText(reason));
+    } finally {
+      setLoading(false);
     }
   }, []);
   useEffect(() => {
@@ -592,7 +600,8 @@ export function CustomerReviewsPage() {
           {success}
         </p>
       )}
-      {products.length > 0 && (
+      {loading && <LoadingSpinner label="Loading your reviews" />}
+      {!loading && products.length > 0 && (
         <form
           className="dashboard-panel dashboard-form review-form"
           onSubmit={(event) => void submit(event)}
@@ -635,12 +644,12 @@ export function CustomerReviewsPage() {
           </button>
         </form>
       )}
-      {!products.length && (
+      {!loading && !products.length && !error && (
         <p className="dashboard-empty">
           After a paid order, eligible products will appear here for review.
         </p>
       )}
-      <div className="review-list">
+      {!loading && <div className="review-list">
         {reviews.map((review) => (
           <article className="dashboard-panel review-card" key={review.id}>
             <div className="role-card__heading">
@@ -656,7 +665,7 @@ export function CustomerReviewsPage() {
             </small>
           </article>
         ))}
-      </div>
+      </div>}
     </section>
   );
 }
@@ -673,15 +682,23 @@ export function CustomerSecurityPage() {
   const [sessions, setSessions] = useState<ActiveSession[]>([]);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState('');
+  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
   const load = useCallback(
-    () =>
-      apiRequest<{ sessions: ActiveSession[] }>('/auth/sessions')
-        .then(({ sessions: rows }) => {
-          setSessions(rows);
-          setError('');
-        })
-        .catch((reason: unknown) => setError(errorText(reason))),
+    async () => {
+      setLoading(true);
+      try {
+        const { sessions: rows } = await apiRequest<{ sessions: ActiveSession[] }>(
+          '/auth/sessions',
+        );
+        setSessions(rows);
+        setError('');
+      } catch (reason) {
+        setError(errorText(reason));
+      } finally {
+        setLoading(false);
+      }
+    },
     [],
   );
   useEffect(() => {
@@ -740,7 +757,8 @@ export function CustomerSecurityPage() {
             Refresh
           </button>
         </div>
-        {sessions.map((session) => (
+        {loading && <LoadingSpinner label="Loading active sessions" size="compact" />}
+        {!loading && sessions.map((session) => (
           <article className="session-row" key={session.id}>
             <div>
               <strong>
@@ -762,7 +780,7 @@ export function CustomerSecurityPage() {
             </button>
           </article>
         ))}
-        {!sessions.length && (
+        {!loading && !sessions.length && !error && (
           <p className="dashboard-empty">No active sessions found.</p>
         )}
       </section>
